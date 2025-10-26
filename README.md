@@ -23,7 +23,7 @@ A complete Retrieval-Augmented Generation (RAG) system built for ScriptChain Hea
 
 1. **Clone the repository**
 ```bash
-git clone <repository-url>
+git clone https://github.com/nirajmohabey/mediscript-rag-system.git
 cd mediscript_rag
 ```
 
