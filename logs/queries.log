@@ -1,0 +1,33 @@
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User system asked: Starting MediScript RAG System Demo
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User system asked: Starting data loading process
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User system asked: Data loading completed: 9 files, 26,529 characters
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User system asked: Documentation: 3 files
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User system asked: Forums: 3 files
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User system asked: Blogs: 3 files
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I integrate MediScript with Epic EHR?
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What is the accuracy of voice recognition?
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What are the HIPAA compliance features?
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I troubleshoot voice recognition issues?
+2025-10-26 14:18:04 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What's new in the 2024 AI improvements?
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User system asked: Starting MediScript RAG System Demo
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User system asked: Starting data loading process
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User system asked: Data loading completed: 9 files, 26,529 characters
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User system asked: Documentation: 3 files
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User system asked: Forums: 3 files
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User system asked: Blogs: 3 files
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I integrate MediScript with Epic EHR?
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What is the accuracy of voice recognition?
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What are the HIPAA compliance features?
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I troubleshoot voice recognition issues?
+2025-10-26 14:22:59 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What's new in the 2024 AI improvements?
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User system asked: Starting MediScript RAG System Demo
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User system asked: Starting data loading process
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User system asked: Data loading completed: 9 files, 26,529 characters
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User system asked: Documentation: 3 files
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User system asked: Forums: 3 files
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User system asked: Blogs: 3 files
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I integrate MediScript with Epic EHR?
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What is the accuracy of voice recognition?
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What are the HIPAA compliance features?
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I troubleshoot voice recognition issues?
+2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What's new in the 2024 AI improvements?

@@ -1,0 +1,18 @@
+{
+  "title": "Best Practices for Coding Suggestions",
+  "author": "Dr. Robert Kim",
+  "date": "2024-01-05",
+  "content": "I've been experimenting with MediScript's AI coding suggestions feature. It's quite impressive - it suggests ICD-10 codes based on my dictation. However, I want to make sure I'm using it correctly. What's the best workflow?\n\nCurrently I:\n1. Dictate the clinical note\n2. Review the AI-generated coding suggestions\n3. Accept/modify/reject each suggestion\n4. Final review before submitting\n\nIs this the right approach? Any tips for improving the accuracy of coding suggestions?",
+  "replies": [
+    {
+      "author": "Coding_Specialist_Amy",
+      "date": "2024-01-06",
+      "content": "Your workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances."
+    },
+    {
+      "author": "Dr. Patricia Lee",
+      "date": "2024-01-07",
+      "content": "I use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually."
+    }
+  ]
+}
