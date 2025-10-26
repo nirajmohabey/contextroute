@@ -61,3 +61,45 @@
 2025-10-26 15:20:13 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What's new in the 2024 AI improvements?
 2025-10-26 15:20:13 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What's new in the 2024 AI improvements?': blogs(0.714), forums(0.429), blogs(0.429), blogs(0.429), documentation(0.286)
 2025-10-26 15:20:13 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['forums', 'blogs', 'documentation']
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User system asked: Starting MediScript RAG System Demo
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User system asked: Starting data loading process
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User system asked: Data loading completed: 9 files, 26,529 characters
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User system asked: Documentation: 3 files
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User system asked: Forums: 3 files
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User system asked: Blogs: 3 files
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I integrate MediScript with Epic EHR?
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'How do I integrate MediScript with Epic EHR?': forums(0.375), forums(0.375), documentation(0.250), documentation(0.250), documentation(0.250)
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['forums', 'documentation']
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What is the accuracy of voice recognition?
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What is the accuracy of voice recognition?': forums(0.571), forums(0.571), blogs(0.571), documentation(0.429), forums(0.429)
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['forums', 'documentation', 'blogs']
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What are the HIPAA compliance features?
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What are the HIPAA compliance features?': blogs(0.500), blogs(0.500), documentation(0.333), forums(0.333), documentation(0.167)
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['forums', 'documentation', 'blogs']
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I troubleshoot voice recognition issues?
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'How do I troubleshoot voice recognition issues?': forums(0.571), documentation(0.286), forums(0.286), blogs(0.286), forums(0.143)
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['forums', 'documentation', 'blogs']
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What's new in the 2024 AI improvements?
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What's new in the 2024 AI improvements?': blogs(0.714), forums(0.429), blogs(0.429), blogs(0.429), documentation(0.286)
+2025-10-26 15:45:22 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['forums', 'documentation', 'blogs']
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User system asked: Starting MediScript RAG System Demo
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User system asked: Starting data loading process
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User system asked: Data loading completed: 9 files, 26,529 characters
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User system asked: Documentation: 3 files
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User system asked: Forums: 3 files
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User system asked: Blogs: 3 files
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I integrate MediScript with Epic EHR?
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'How do I integrate MediScript with Epic EHR?': forums(0.375), forums(0.375), documentation(0.250), documentation(0.250), documentation(0.250)
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['documentation', 'forums']
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What is the accuracy of voice recognition?
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What is the accuracy of voice recognition?': forums(0.571), forums(0.571), blogs(0.571), documentation(0.429), forums(0.429)
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['documentation', 'forums', 'blogs']
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What are the HIPAA compliance features?
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What are the HIPAA compliance features?': blogs(0.500), blogs(0.500), documentation(0.333), forums(0.333), documentation(0.167)
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['documentation', 'forums', 'blogs']
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User demo_user asked: How do I troubleshoot voice recognition issues?
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'How do I troubleshoot voice recognition issues?': forums(0.571), documentation(0.286), forums(0.286), blogs(0.286), forums(0.143)
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['documentation', 'forums', 'blogs']
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_query:61 | User demo_user asked: What's new in the 2024 AI improvements?
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_retrieval:66 | Retrieved for 'What's new in the 2024 AI improvements?': blogs(0.714), forums(0.429), blogs(0.429), blogs(0.429), documentation(0.286)
+2025-10-26 15:51:02 | INFO | src.utils.logger:log_response:74 | Response generated in 0.00s using sources: ['documentation', 'forums', 'blogs']
