@@ -1,7 +1,7 @@
 """
-MediScript RAG System - Main Package
+ContextRoute: multi-source retrieval and generation package.
 """
-from .mediscript_rag import MediScriptRAG
+from .pipeline import ContextRouteRAG
 
-__version__ = "1.0.0"
-__all__ = ['MediScriptRAG']
+__version__ = "2.0.0"
+__all__ = ["ContextRouteRAG"]

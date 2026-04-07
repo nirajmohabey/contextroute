@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+.env
+.env.local
+
+# Runtime traces and local logs (never commit)
+logs/*
+!logs/.gitkeep
+
+# Evaluation outputs
+evaluation/results/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Large local media (keep out of git)
+*.mp4
+
+# Model cache (optional — uncomment if you do not want HF cache in workspace)
+# .cache/

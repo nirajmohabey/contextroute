@@ -1,12 +1,12 @@
 # Security Best Practices for Healthcare AI Systems
 
-**Author:** MediScript Security Team  
+**Author:** ContextRoute Security Team  
 **Date:** January 14, 2024  
 **Category:** Security
 
 ## Introduction
 
-As healthcare organizations increasingly adopt AI-powered solutions like MediScript, ensuring robust security measures becomes paramount. This guide outlines essential security best practices for implementing and maintaining AI systems in healthcare environments.
+As healthcare organizations increasingly adopt AI-powered solutions like ContextRoute, ensuring robust security measures becomes paramount. This guide outlines essential security best practices for implementing and maintaining AI systems in healthcare environments.
 
 ## Regulatory Compliance Framework
 
@@ -238,4 +238,4 @@ Remember that security is not a one-time implementation but an ongoing process t
 
 ---
 
-*MediScript Security Team - Protecting Healthcare Data and Systems*
+*ContextRoute Security Team - Protecting Healthcare Data and Systems*

@@ -1,6 +1,5 @@
 """
-Simple data setup script for MediScript RAG System
-Creates the data directories and populates them with sample content
+Seed the ContextRoute knowledge directories with sample documentation, forums, and blogs.
 """
 
 import os
@@ -24,11 +23,11 @@ def create_directories():
 def create_documentation():
     """Create documentation files"""
     docs = {
-        "user_guide.md": """# MediScript AI Assistant - User Guide
+        "user_guide.md": """# ContextRoute AI Assistant - User Guide
 
 ## Overview
 
-MediScript AI Assistant is an enterprise-grade SaaS platform designed to streamline clinical documentation workflows in hospitals and clinics. Our AI-powered voice recognition and natural language processing capabilities help healthcare professionals create accurate, comprehensive medical records efficiently.
+ContextRoute AI Assistant is an enterprise-grade SaaS platform designed to streamline clinical documentation workflows in hospitals and clinics. Our AI-powered voice recognition and natural language processing capabilities help healthcare professionals create accurate, comprehensive medical records efficiently.
 
 ## Key Features
 
@@ -64,7 +63,7 @@ MediScript AI Assistant is an enterprise-grade SaaS platform designed to streaml
 - **Technical Support**: 24/7 support for enterprise customers
 - **Training**: On-site and virtual training options""",
 
-        "api_reference.md": """# MediScript API Reference
+        "api_reference.md": """# ContextRoute API Reference
 
 ## Authentication
 
@@ -73,7 +72,7 @@ All API requests require authentication using your API key:
 ```bash
 curl -H "Authorization: Bearer YOUR_API_KEY" \\
      -H "Content-Type: application/json" \\
-     https://api.mediscript.com/v1/transcribe
+     https://api.contextroute.com/v1/transcribe
 ```
 
 ## Core Endpoints
@@ -113,11 +112,11 @@ All responses follow this format:
 - **Professional**: 1,000 requests/hour  
 - **Enterprise**: 10,000 requests/hour""",
 
-        "hipaa_compliance.md": """# HIPAA Compliance Guide for MediScript AI Assistant
+        "hipaa_compliance.md": """# HIPAA Compliance Guide for ContextRoute AI Assistant
 
 ## Overview
 
-MediScript AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.
+ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.
 
 ## Administrative Safeguards
 
@@ -199,12 +198,12 @@ def create_forums():
             "title": "Epic Integration Troubleshooting",
             "author": "Dr. Sarah Chen",
             "date": "2024-01-10",
-            "content": "I've been having issues with MediScript integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
+            "content": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
             "replies": [
                 {
                     "author": "IT_Support_Mike",
                     "date": "2024-01-11",
-                    "content": "Dr. Chen, this is a known issue with Epic 2023.1. The fix is to update your MediScript connector to version 2.1.3. You can download it from the admin panel."
+                    "content": "Dr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel."
                 },
                 {
                     "author": "Dr. James Wilson",
@@ -218,7 +217,7 @@ def create_forums():
             "title": "Voice Recognition Accuracy Tips",
             "author": "Nurse Practitioner Lisa Rodriguez",
             "date": "2024-01-08",
-            "content": "I've been using MediScript for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:\n\n1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly\n3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone\n\nHas anyone else found additional tips that improved their accuracy?",
+            "content": "I've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:\n\n1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly\n3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone\n\nHas anyone else found additional tips that improved their accuracy?",
             "replies": [
                 {
                     "author": "Dr. Michael Thompson",
@@ -237,7 +236,7 @@ def create_forums():
             "title": "Best Practices for Coding Suggestions",
             "author": "Dr. Robert Kim",
             "date": "2024-01-05",
-            "content": "I've been experimenting with MediScript's AI coding suggestions feature. It's quite impressive - it suggests ICD-10 codes based on my dictation. However, I want to make sure I'm using it correctly. What's the best workflow?\n\nCurrently I:\n1. Dictate the clinical note\n2. Review the AI-generated coding suggestions\n3. Accept/modify/reject each suggestion\n4. Final review before submitting\n\nIs this the right approach? Any tips for improving the accuracy of coding suggestions?",
+            "content": "I've been experimenting with ContextRoute's AI coding suggestions feature. It's quite impressive - it suggests ICD-10 codes based on my dictation. However, I want to make sure I'm using it correctly. What's the best workflow?\n\nCurrently I:\n1. Dictate the clinical note\n2. Review the AI-generated coding suggestions\n3. Accept/modify/reject each suggestion\n4. Final review before submitting\n\nIs this the right approach? Any tips for improving the accuracy of coding suggestions?",
             "replies": [
                 {
                     "author": "Coding_Specialist_Amy",
@@ -262,15 +261,15 @@ def create_forums():
 def create_blogs():
     """Create blog post files"""
     blogs = {
-        "ai_improvements_2024.md": """# MediScript AI Improvements - January 2024 Update
+        "ai_improvements_2024.md": """# ContextRoute AI Improvements - January 2024 Update
 
-**Author:** MediScript Engineering Team  
+**Author:** ContextRoute Engineering Team  
 **Date:** January 15, 2024  
 **Category:** Product Updates
 
 ## Introduction
 
-We're excited to announce significant improvements to MediScript's AI capabilities in our January 2024 release. These enhancements focus on accuracy, performance, and user experience.
+We're excited to announce significant improvements to ContextRoute's AI capabilities in our January 2024 release. These enhancements focus on accuracy, performance, and user experience.
 
 ## Key Improvements
 
@@ -345,17 +344,17 @@ For questions or feedback, please contact our support team or visit our communit
 
 ---
 
-*MediScript AI Assistant - Transforming Healthcare Documentation*""",
+*ContextRoute AI Assistant - Transforming Healthcare Documentation*""",
 
-        "ehr_integration_guide.md": """# Complete Guide to EHR Integration with MediScript
+        "ehr_integration_guide.md": """# Complete Guide to EHR Integration with ContextRoute
 
-**Author:** MediScript Integration Team  
+**Author:** ContextRoute Integration Team  
 **Date:** January 12, 2024  
 **Category:** Technical Guide
 
 ## Overview
 
-This comprehensive guide covers everything you need to know about integrating MediScript AI Assistant with your Electronic Health Record (EHR) system. We'll walk you through the process step-by-step, from initial setup to advanced configuration.
+This comprehensive guide covers everything you need to know about integrating ContextRoute AI Assistant with your Electronic Health Record (EHR) system. We'll walk you through the process step-by-step, from initial setup to advanced configuration.
 
 ## Supported EHR Systems
 
@@ -392,7 +391,7 @@ This comprehensive guide covers everything you need to know about integrating Me
 #### 1. Account Configuration
 ```bash
 # Create integration account
-curl -X POST https://api.mediscript.com/v1/integrations \\
+curl -X POST https://api.contextroute.com/v1/integrations \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -405,7 +404,7 @@ curl -X POST https://api.mediscript.com/v1/integrations \\
 #### 2. EHR Connection Setup
 - Log into your EHR system as administrator
 - Navigate to integration settings
-- Add MediScript as authorized application
+- Add ContextRoute as authorized application
 - Configure API endpoints and authentication
 - Test initial connection
 
@@ -557,17 +556,17 @@ For additional support or custom integration needs, please contact our integrati
 
 ---
 
-*MediScript Integration Team - Making Healthcare Technology Work Together*""",
+*ContextRoute Integration Team - Making Healthcare Technology Work Together*""",
 
         "security_best_practices.md": """# Security Best Practices for Healthcare AI Systems
 
-**Author:** MediScript Security Team  
+**Author:** ContextRoute Security Team  
 **Date:** January 14, 2024  
 **Category:** Security
 
 ## Introduction
 
-As healthcare organizations increasingly adopt AI-powered solutions like MediScript, ensuring robust security measures becomes paramount. This guide outlines essential security best practices for implementing and maintaining AI systems in healthcare environments.
+As healthcare organizations increasingly adopt AI-powered solutions like ContextRoute, ensuring robust security measures becomes paramount. This guide outlines essential security best practices for implementing and maintaining AI systems in healthcare environments.
 
 ## Regulatory Compliance Framework
 
@@ -799,7 +798,7 @@ Remember that security is not a one-time implementation but an ongoing process t
 
 ---
 
-*MediScript Security Team - Protecting Healthcare Data and Systems*"""
+*ContextRoute Security Team - Protecting Healthcare Data and Systems*"""
     }
     
     for filename, content in blogs.items():
@@ -810,7 +809,7 @@ Remember that security is not a one-time implementation but an ongoing process t
 
 def main():
     """Main setup function"""
-    print("Setting up MediScript RAG System data...")
+    print("Setting up ContextRoute knowledge base data...")
     print("=" * 50)
     
     create_directories()
@@ -823,7 +822,7 @@ def main():
     print()
     print("=" * 50)
     print("Data setup complete!")
-    print("You can now run: python demo_system.py")
+    print("You can now run: python app.py")
 
 if __name__ == "__main__":
     main()

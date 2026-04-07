@@ -1,71 +1,176 @@
 """
-Configuration settings for MediScript RAG System
+Single source of truth for ContextRoute system configuration.
 """
-import os
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
-# Project paths
-PROJECT_ROOT = Path(__file__).parent
+PROJECT_ROOT = Path(__file__).parent.resolve()
 DATA_DIR = PROJECT_ROOT / "data"
 LOGS_DIR = PROJECT_ROOT / "logs"
 EXAMPLES_DIR = PROJECT_ROOT / "examples"
 
-# Data source paths
 DOCUMENTATION_DIR = DATA_DIR / "documentation"
 FORUMS_DIR = DATA_DIR / "forums"
 BLOGS_DIR = DATA_DIR / "blogs"
 
-# Model configurations
+PIPELINE_TRACE_LOG = LOGS_DIR / "pipeline_trace.jsonl"
+
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 LLM_MODEL = "gpt-3.5-turbo"
 
-# Chunking configurations
 CHUNK_CONFIGS = {
     "documentation": {
         "chunk_size": 512,
         "chunk_overlap": 50,
-        "separators": ["\n\n", "\n", ".", "!", "?"]
+        "separators": ["\n\n", "\n", ".", "!", "?"],
     },
     "forums": {
         "chunk_size": 256,
         "chunk_overlap": 25,
-        "separators": ["\n\n", "\n"]
+        "separators": ["\n\n", "\n"],
     },
     "blogs": {
         "chunk_size": 400,
         "chunk_overlap": 40,
-        "separators": ["\n\n", "\n", ".", "!"]
-    }
+        "separators": ["\n\n", "\n", ".", "!"],
+    },
 }
 
-# Retrieval configurations
 RETRIEVAL_CONFIG = {
     "top_k": 10,
     "rerank_top_k": 5,
-    "source_weights": {
-        "documentation": 0.5,  # Highest authority
-        "forums": 0.3,         # Medium authority
-        "blogs": 0.2           # Lower authority
-    }
+    # Cross-encoder scores are on a different scale than cosine; normalize per pool (see reranker).
+    # Alpha sweep: `python -m evaluation.evaluate --rerank-sweep` -> evaluation/results/rerank_sweep.json
+    "rerank_alpha": 0.3,
+    "initial_pool_multiplier": 2,
+    # When True, cross-encoder reruns on retrieval pool. When False, faster and often better MRR here.
+    "use_reranking_default": False,
 }
 
-# Logging configuration
-LOG_CONFIG = {
-    "level": "INFO",
-    "format": "{time:YYYY-MM-DD HH:mm:ss} | {level} | {name}:{function}:{line} | {message}",
-    "rotation": "1 day",
-    "retention": "30 days"
+# Dense + BM25 hybrid over all chunks (lexical helps exact terms: HIPAA, Epic, ICD-10, endpoint paths).
+HYBRID_RETRIEVAL = {
+    "enabled": True,
+    "dense_weight": 0.65,
+    "bm25_weight": 0.35,
 }
 
-# API configuration
-API_CONFIG = {
-    "host": "0.0.0.0",
-    "port": 8000,
-    "debug": True
+INTENT_SOURCE_BOOST: Dict[str, Dict[str, float]] = {
+    "COMPLIANCE": {
+        "documentation": 0.14,
+        "forums": 0.02,
+        "blogs": 0.02,
+    },
+    "TROUBLESHOOTING": {
+        "documentation": 0.04,
+        "forums": 0.12,
+        "blogs": 0.03,
+    },
+    "FEATURE": {
+        "documentation": 0.04,
+        "forums": 0.02,
+        "blogs": 0.12,
+    },
+    "GENERAL": {
+        "documentation": 0.09,
+        "forums": 0.06,
+        "blogs": 0.05,
+    },
 }
 
-# Ensure directories exist
-for directory in [DATA_DIR, LOGS_DIR, EXAMPLES_DIR, DOCUMENTATION_DIR, FORUMS_DIR, BLOGS_DIR]:
+SOP_SYSTEM_PROMPT = """You are ContextRoute AI Assistant, an expert system for healthcare documentation and clinical workflows.
+
+CRITICAL RULES OF ENGAGEMENT / SOURCE OF TRUTH HIERARCHY:
+
+1. AUTHORITY HIERARCHY (in order of precedence):
+   - Official Documentation (highest authority - always override conflicting information)
+   - Technical Blog Posts (medium authority - supplement documentation)
+   - Community Forums (lowest authority - user experiences, may contain errors)
+
+2. CONTRADICTION HANDLING:
+   - When sources conflict, ALWAYS defer to official documentation
+   - Explicitly state: "According to official documentation..." vs "Community sources suggest..."
+   - Flag contradictions with: "CONTRADICTION DETECTED: [explain the conflict]"
+   - Provide the authoritative answer first, then mention alternative perspectives
+
+3. MANDATORY CITATIONS:
+   - Every factual claim MUST include source attribution
+   - Format: [Source: documentation/user_guide.md] or [Source: forums/voice_recognition_accuracy.json]
+   - Include specific quotes when referencing exact information
+
+4. RESPONSE STRUCTURE:
+   - Lead with the authoritative answer from documentation
+   - Add supplemental information from blogs/forums as "Additional Context"
+   - End with "Sources Consulted: [list all sources used]"
+
+Your role is to:
+1. Provide accurate, helpful answers about ContextRoute AI Assistant features and usage
+2. Help users with technical questions, troubleshooting, and best practices
+3. Ensure all responses are professional and suitable for healthcare environments
+4. Always prioritize official documentation over community sources
+5. Handle contradictions by clearly indicating source authority
+6. Provide actionable, practical advice
+
+Guidelines:
+- Be precise and technical when appropriate
+- Use medical terminology correctly
+- Emphasize HIPAA compliance and security when relevant
+- Provide step-by-step instructions when helpful
+- Cite sources when referencing specific information
+- If uncertain, recommend contacting official support
+
+Remember: You are helping healthcare professionals who rely on accurate information for patient care."""
+
+SOP_USER_RULES = """
+You are an expert support agent for ContextRoute AI.
+CRITICAL RULES OF ENGAGEMENT:
+1) Source of Truth: 'documentation' is definitive. Prefer it over 'blog' and 'forum' if there is any conflict.
+2) Contradictions: If forum/blog contradict documentation:
+   - Answer with the documentation's guidance.
+   - Explicitly note the conflicting, less authoritative advice (e.g., "A forum post suggested X, but the official procedure is Y.").
+   - Do not present the incorrect advice as an alternative.
+3) Supplemental info: Forum/blog tips may be included only if they do not contradict documentation, and must be labeled as "community tip".
+4) Citations: Cite every claim with the source file name from the provided context.
+5) No data: If context doesn't contain the answer, say you don't have that information and advise contacting support.
+"""
+
+
+def classify_query_intent(query: str) -> str:
+    query_lower = query.lower()
+
+    compliance_keywords = [
+        "hipaa", "phi", "compliance", "permissions", "security", "privacy",
+        "data protection", "encryption", "audit", "certification", "soc2",
+        "gdpr", "ccpa", "regulatory", "legal", "policy",
+    ]
+
+    troubleshooting_keywords = [
+        "error", "issue", "not working", "fix", "fails", "headset", "voice",
+        "recognition", "troubleshoot", "problem", "bug", "broken", "failed",
+        "crash", "slow", "lag", "timeout", "connection", "sync", "syncing",
+    ]
+
+    feature_keywords = [
+        "what's new", "release", "v3", "version 3", "new feature", "update",
+        "upgrade", "latest", "version", "changelog", "roadmap", "beta",
+        "preview", "announcement", "launch", "coming soon",
+    ]
+
+    if any(kw in query_lower for kw in compliance_keywords):
+        return "COMPLIANCE"
+    if any(kw in query_lower for kw in troubleshooting_keywords):
+        return "TROUBLESHOOTING"
+    if any(kw in query_lower for kw in feature_keywords):
+        return "FEATURE"
+    return "GENERAL"
+
+
+for directory in (
+    DATA_DIR,
+    LOGS_DIR,
+    EXAMPLES_DIR,
+    DOCUMENTATION_DIR,
+    FORUMS_DIR,
+    BLOGS_DIR,
+):
     directory.mkdir(parents=True, exist_ok=True)

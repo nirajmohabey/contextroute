@@ -1,37 +1,15 @@
-# Core ML and NLP libraries
-openai==1.3.0
-sentence-transformers==2.2.2
-transformers==4.35.0
-torch==2.1.0
-
-# Vector database and embeddings
-chromadb==0.4.15
-faiss-cpu==1.7.4
-
-# Data processing
-pandas==2.1.3
-numpy==1.24.3
-scikit-learn==1.3.2
-
-# Text processing
-nltk==3.8.1
-spacy==3.7.2
-beautifulsoup4==4.12.2
-markdown==3.5.1
-
-# API and web
-fastapi==0.104.1
-uvicorn==0.24.0
-requests==2.31.0
-
-# Utilities
-python-dotenv==1.0.0
-pydantic==2.5.0
-loguru==0.7.2
-tqdm==4.66.1
-python-multipart==0.0.6
-
-# Development and testing
-pytest==7.4.3
-black==23.11.0
-flake8==6.1.0
+# Stack pinned for compatibility (transformers ↔ huggingface_hub ↔ sentence-transformers)
+openai>=1.3.0,<2
+torch>=2.1.0,<2.2.0
+numpy>=1.24.0,<2
+faiss-cpu>=1.7.4,<2
+huggingface_hub>=0.23.0,<1
+# 4.46+ pulls APIs that need torch newer than 2.1.x
+transformers>=4.36.0,<4.46.0
+sentence-transformers>=2.6.0,<4
+python-dotenv>=1.0.0,<2
+pydantic>=2.5.0,<3
+loguru>=0.7.0,<1
+tqdm>=4.66.0,<5
+fastapi>=0.104.0,<1
+uvicorn[standard]>=0.24.0,<1

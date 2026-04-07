@@ -1,8 +1,8 @@
-# HIPAA Compliance Guide for MediScript AI Assistant
+# HIPAA Compliance Guide for ContextRoute AI Assistant
 
 ## Overview
 
-MediScript AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.
+ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.
 
 ## Administrative Safeguards
 

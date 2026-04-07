@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "description": "Small gold set for ContextRoute retrieval evaluation; metrics are indicative only (tiny corpus).",
+  "items": [
+    {
+      "query": "What are the HIPAA compliance features?",
+      "expected_intent": "COMPLIANCE",
+      "expected_source_files": ["hipaa_compliance.md"]
+    },
+    {
+      "query": "Does ContextRoute support encryption at rest?",
+      "expected_intent": "COMPLIANCE",
+      "expected_source_files": ["hipaa_compliance.md", "security_best_practices.md"]
+    },
+    {
+      "query": "What user permissions and access controls exist?",
+      "expected_intent": "COMPLIANCE",
+      "expected_source_files": ["hipaa_compliance.md", "user_guide.md"]
+    },
+    {
+      "query": "How do I troubleshoot voice recognition issues?",
+      "expected_intent": "TROUBLESHOOTING",
+      "expected_source_files": ["voice_recognition_accuracy.json", "user_guide.md"]
+    },
+    {
+      "query": "Epic integration is not syncing data properly",
+      "expected_intent": "TROUBLESHOOTING",
+      "expected_source_files": ["epic_integration_issues.json", "ehr_integration_guide.md"]
+    },
+    {
+      "query": "My headset fails during dictation",
+      "expected_intent": "TROUBLESHOOTING",
+      "expected_source_files": ["voice_recognition_accuracy.json", "user_guide.md"]
+    },
+    {
+      "query": "What's new in the 2024 AI improvements?",
+      "expected_intent": "FEATURE",
+      "expected_source_files": ["ai_improvements_2024.md"]
+    },
+    {
+      "query": "Latest product updates and release notes",
+      "expected_intent": "FEATURE",
+      "expected_source_files": ["ai_improvements_2024.md"]
+    },
+    {
+      "query": "How do I integrate ContextRoute with Epic EHR?",
+      "expected_intent": "GENERAL",
+      "expected_source_files": ["ehr_integration_guide.md", "user_guide.md", "epic_integration_issues.json"]
+    },
+    {
+      "query": "What is the REST API for transcription?",
+      "expected_intent": "GENERAL",
+      "expected_source_files": ["api_reference.md"]
+    },
+    {
+      "query": "What languages does voice recognition support?",
+      "expected_intent": "TROUBLESHOOTING",
+      "expected_source_files": ["user_guide.md"]
+    },
+    {
+      "query": "Best practices for ICD-10 coding suggestions workflow",
+      "expected_intent": "GENERAL",
+      "expected_source_files": ["coding_suggestions_workflow.json"]
+    },
+    {
+      "query": "Security best practices for healthcare AI",
+      "expected_intent": "COMPLIANCE",
+      "expected_source_files": ["security_best_practices.md", "hipaa_compliance.md"]
+    },
+    {
+      "query": "Cerner integration overview",
+      "expected_intent": "GENERAL",
+      "expected_source_files": ["ehr_integration_guide.md", "user_guide.md"]
+    },
+    {
+      "query": "Rate limits on the API",
+      "expected_intent": "GENERAL",
+      "expected_source_files": ["api_reference.md"]
+    },
+    {
+      "query": "Community tips for voice training accuracy",
+      "expected_intent": "TROUBLESHOOTING",
+      "expected_source_files": ["voice_recognition_accuracy.json"]
+    }
+  ]
+}

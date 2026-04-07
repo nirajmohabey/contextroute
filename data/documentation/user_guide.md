@@ -1,8 +1,8 @@
-# MediScript AI Assistant - User Guide
+# ContextRoute AI Assistant - User Guide
 
 ## Overview
 
-MediScript AI Assistant is an enterprise-grade SaaS platform designed to streamline clinical documentation workflows in hospitals and clinics. Our AI-powered voice recognition and natural language processing capabilities help healthcare professionals create accurate, comprehensive medical records efficiently.
+ContextRoute AI Assistant is an enterprise-grade SaaS platform designed to streamline clinical documentation workflows in hospitals and clinics. Our AI-powered voice recognition and natural language processing capabilities help healthcare professionals create accurate, comprehensive medical records efficiently.
 
 ## Key Features
 

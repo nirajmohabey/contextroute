@@ -1,12 +1,12 @@
-# Complete Guide to EHR Integration with MediScript
+# Complete Guide to EHR Integration with ContextRoute
 
-**Author:** MediScript Integration Team  
+**Author:** ContextRoute Integration Team  
 **Date:** January 12, 2024  
 **Category:** Technical Guide
 
 ## Overview
 
-This comprehensive guide covers everything you need to know about integrating MediScript AI Assistant with your Electronic Health Record (EHR) system. We'll walk you through the process step-by-step, from initial setup to advanced configuration.
+This comprehensive guide covers everything you need to know about integrating ContextRoute AI Assistant with your Electronic Health Record (EHR) system. We'll walk you through the process step-by-step, from initial setup to advanced configuration.
 
 ## Supported EHR Systems
 
@@ -43,7 +43,7 @@ This comprehensive guide covers everything you need to know about integrating Me
 #### 1. Account Configuration
 ```bash
 # Create integration account
-curl -X POST https://api.mediscript.com/v1/integrations \
+curl -X POST https://api.contextroute.com/v1/integrations \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -56,7 +56,7 @@ curl -X POST https://api.mediscript.com/v1/integrations \
 #### 2. EHR Connection Setup
 - Log into your EHR system as administrator
 - Navigate to integration settings
-- Add MediScript as authorized application
+- Add ContextRoute as authorized application
 - Configure API endpoints and authentication
 - Test initial connection
 
@@ -208,4 +208,4 @@ For additional support or custom integration needs, please contact our integrati
 
 ---
 
-*MediScript Integration Team - Making Healthcare Technology Work Together*
+*ContextRoute Integration Team - Making Healthcare Technology Work Together*

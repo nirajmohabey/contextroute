@@ -1,4 +1,4 @@
-# MediScript API Reference
+# ContextRoute API Reference
 
 ## Authentication
 
@@ -7,7 +7,7 @@ All API requests require authentication using your API key:
 ```bash
 curl -H "Authorization: Bearer YOUR_API_KEY" \
      -H "Content-Type: application/json" \
-     https://api.mediscript.com/v1/transcribe
+     https://api.contextroute.com/v1/transcribe
 ```
 
 ## Core Endpoints

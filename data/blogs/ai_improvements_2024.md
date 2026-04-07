@@ -1,12 +1,12 @@
-# MediScript AI Improvements - January 2024 Update
+# ContextRoute AI Improvements - January 2024 Update
 
-**Author:** MediScript Engineering Team  
+**Author:** ContextRoute Engineering Team  
 **Date:** January 15, 2024  
 **Category:** Product Updates
 
 ## Introduction
 
-We're excited to announce significant improvements to MediScript's AI capabilities in our January 2024 release. These enhancements focus on accuracy, performance, and user experience.
+We're excited to announce significant improvements to ContextRoute's AI capabilities in our January 2024 release. These enhancements focus on accuracy, performance, and user experience.
 
 ## Key Improvements
 
@@ -81,4 +81,4 @@ For questions or feedback, please contact our support team or visit our communit
 
 ---
 
-*MediScript AI Assistant - Transforming Healthcare Documentation*
+*ContextRoute AI Assistant - Transforming Healthcare Documentation*

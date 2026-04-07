@@ -1,170 +1,228 @@
 """
-Vector store for document embeddings and retrieval
+Vector store: FAISS dense search + optional BM25 hybrid re-ranking over the full corpus.
 """
-import numpy as np
-import faiss
-from typing import List, Dict, Any, Tuple
+import json
 import pickle
 from pathlib import Path
-import json
+from typing import Any, Dict, List, Optional
+
+import faiss
+import numpy as np
+
+from config import HYBRID_RETRIEVAL
+
 
 class VectorStore:
-    """FAISS-based vector store for document retrieval"""
-    
+    """FAISS-based dense index; BM25 built lazily for hybrid mode."""
+
     def __init__(self, dimension: int = 384):
         self.dimension = dimension
-        self.index = faiss.IndexFlatIP(dimension)  # Inner product (cosine similarity)
-        self.documents = []  # Store document metadata
-        self.embeddings = []  # Store embeddings
-        self.source_weights = {
-            "documentation": 0.5,
-            "forums": 0.3,
-            "blogs": 0.2
-        }
-    
-    def add_documents(self, chunks: List[Dict[str, Any]], embeddings: np.ndarray):
-        """Add document chunks and their embeddings to the store"""
+        self.index = faiss.IndexFlatIP(dimension)
+        self.documents: List[Dict[str, Any]] = []
+        self.embeddings: List[np.ndarray] = []
+        self._bm25 = None
+        self._bm25_dirty = True
+
+    def add_documents(self, chunks: List[Dict[str, Any]], embeddings: np.ndarray) -> None:
         if len(chunks) != len(embeddings):
             raise ValueError("Number of chunks and embeddings must match")
-        
-        # Normalize embeddings for cosine similarity
+
+        embeddings = np.asarray(embeddings, dtype=np.float32)
         embeddings = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
-        
-        # Add to FAISS index
-        self.index.add(embeddings.astype('float32'))
-        
-        # Store metadata
+        self.index.add(embeddings)
+
         for chunk in chunks:
-            self.documents.append({
-                "id": chunk.get("id", ""),
-                "content": chunk.get("content", ""),
-                "source_type": chunk.get("source_type", ""),
-                "source_id": chunk.get("source_id", ""),
-                "metadata": chunk.get("metadata", {}),
-                "chunk_index": chunk.get("chunk_index", 0)
-            })
-        
-        # Store embeddings for later use
-        self.embeddings.extend(embeddings)
-    
+            self.documents.append(
+                {
+                    "id": chunk.get("id", ""),
+                    "content": chunk.get("content", ""),
+                    "source_type": chunk.get("source_type", ""),
+                    "source_id": chunk.get("source_id", ""),
+                    "metadata": chunk.get("metadata", {}),
+                    "chunk_index": chunk.get("chunk_index", 0),
+                    "filepath": chunk.get("filepath", ""),
+                    "source_file": chunk.get("source_file", ""),
+                    "chunk_id": chunk.get("chunk_id", ""),
+                }
+            )
+        self.embeddings.extend(list(embeddings))
+        self._bm25_dirty = True
+
+    def _ensure_bm25(self) -> None:
+        if not self._bm25_dirty and self._bm25 is not None:
+            return
+        from .bm25 import BM25Index
+
+        texts = [d.get("content", "") for d in self.documents]
+        self._bm25 = BM25Index(texts)
+        self._bm25_dirty = False
+
     def search(self, query_embedding: np.ndarray, top_k: int = 10) -> List[Dict[str, Any]]:
-        """Search for similar documents"""
         if self.index.ntotal == 0:
             return []
-        
-        # Normalize query embedding
-        query_embedding = query_embedding / np.linalg.norm(query_embedding)
-        query_embedding = query_embedding.reshape(1, -1).astype('float32')
-        
-        # Search in FAISS index
-        scores, indices = self.index.search(query_embedding, min(top_k, self.index.ntotal))
-        
-        results = []
-        for score, idx in zip(scores[0], indices[0]):
-            if idx >= 0:  # Valid index
-                doc = self.documents[idx].copy()
-                doc["similarity_score"] = float(score)
-                doc["rank"] = len(results)
-                results.append(doc)
-        
+
+        q = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
+        q = q / (np.linalg.norm(q) + 1e-12)
+        q = q.reshape(1, -1)
+
+        scores, indices = self.index.search(q, min(top_k, self.index.ntotal))
+        results: List[Dict[str, Any]] = []
+        for rank, (score, idx) in enumerate(zip(scores[0], indices[0])):
+            if idx < 0:
+                continue
+            doc = self.documents[idx].copy()
+            doc["similarity_score"] = float(score)
+            doc["rank"] = rank
+            results.append(doc)
         return results
-    
-    def search_with_source_weighting(self, query_embedding: np.ndarray, top_k: int = 10, source_weights: Dict[str, float] = None) -> List[Dict[str, Any]]:
-        """Search with source-specific weighting"""
-        # Use provided weights or default weights
-        weights = source_weights if source_weights else self.source_weights
-        
-        # Get more results initially to apply weighting
-        initial_results = self.search(query_embedding, top_k * 3)
-        
-        # Apply source weighting
-        weighted_results = []
-        for result in initial_results:
-            source_type = result.get("source_type", "")
-            source_weight = weights.get(source_type, 0.1)
-            
-            # Apply source weight to similarity score
-            weighted_score = result["similarity_score"] * source_weight
-            
-            result["weighted_score"] = weighted_score
-            result["source_weight"] = source_weight
-            weighted_results.append(result)
-        
-        # Sort by weighted score and return top_k
-        weighted_results.sort(key=lambda x: x["weighted_score"], reverse=True)
-        return weighted_results[:top_k]
-    
-    def get_document_by_id(self, doc_id: str) -> Dict[str, Any]:
-        """Get document by ID"""
+
+    def search_hybrid(
+        self,
+        query_embedding: np.ndarray,
+        query_text: str,
+        top_k: int,
+        dense_weight: float,
+        bm25_weight: float,
+    ) -> List[Dict[str, Any]]:
+        """Fuse globally min-max normalized dense cosine and BM25 (no extra deps)."""
+        self._ensure_bm25()
+        n = len(self.documents)
+        if n == 0:
+            return []
+
+        q = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
+        q = q / (np.linalg.norm(q) + 1e-12)
+        dense = np.zeros(n, dtype=np.float64)
+        for i, emb in enumerate(self.embeddings):
+            e = np.asarray(emb, dtype=np.float32).reshape(-1)
+            e = e / (np.linalg.norm(e) + 1e-12)
+            dense[i] = float(np.dot(q, e))
+
+        bm25 = np.array(self._bm25.scores(query_text), dtype=np.float64)
+
+        d_norm = (dense - dense.min()) / (dense.max() - dense.min() + 1e-12)
+        b_norm = (bm25 - bm25.min()) / (bm25.max() - bm25.min() + 1e-12)
+        comb = dense_weight * d_norm + bm25_weight * b_norm
+
+        idx = np.argsort(-comb)[:top_k]
+        results: List[Dict[str, Any]] = []
+        for rank, i in enumerate(idx):
+            i = int(i)
+            doc = self.documents[i].copy()
+            doc["similarity_score"] = float(dense[i])
+            doc["bm25_score"] = float(bm25[i])
+            doc["hybrid_retrieval_score"] = float(comb[i])
+            doc["rank"] = rank
+            results.append(doc)
+        return results
+
+    def search_with_source_boosting(
+        self,
+        query_embedding: np.ndarray,
+        retrieve_k: int,
+        source_boosts: Dict[str, float],
+        query_text: str = "",
+        default_boost: float = 0.02,
+    ) -> List[Dict[str, Any]]:
+        hy = HYBRID_RETRIEVAL
+        if hy.get("enabled") and query_text.strip():
+            initial = self.search_hybrid(
+                query_embedding,
+                query_text,
+                retrieve_k,
+                float(hy.get("dense_weight", 0.65)),
+                float(hy.get("bm25_weight", 0.35)),
+            )
+        else:
+            initial = self.search(query_embedding, retrieve_k)
+
+        weighted: List[Dict[str, Any]] = []
+        for result in initial:
+            st = result.get("source_type", "") or "unknown"
+            boost = source_boosts.get(st, default_boost)
+            base = float(
+                result.get("hybrid_retrieval_score", result.get("similarity_score", 0.0))
+            )
+            result["source_boost"] = boost
+            result["weighted_score"] = base + boost
+            weighted.append(result)
+        weighted.sort(key=lambda x: x["weighted_score"], reverse=True)
+        return weighted
+
+    def search_by_source(
+        self, query_embedding: np.ndarray, source_type: str, top_k: int = 5
+    ) -> List[Dict[str, Any]]:
+        q = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
+        q = q / (np.linalg.norm(q) + 1e-12)
+        scored: List[tuple] = []
+        for i, doc in enumerate(self.documents):
+            if doc.get("source_type") != source_type:
+                continue
+            emb = np.asarray(self.embeddings[i], dtype=np.float32).reshape(-1)
+            emb = emb / (np.linalg.norm(emb) + 1e-12)
+            score = float(np.dot(q, emb))
+            scored.append((score, i))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        out: List[Dict[str, Any]] = []
+        for rank, (score, idx) in enumerate(scored[:top_k]):
+            d = self.documents[idx].copy()
+            d["similarity_score"] = score
+            d["rank"] = rank
+            out.append(d)
+        return out
+
+    def get_document_by_id(self, doc_id: str) -> Optional[Dict[str, Any]]:
         for doc in self.documents:
             if doc["id"] == doc_id:
                 return doc
         return None
-    
+
     def get_documents_by_source(self, source_type: str) -> List[Dict[str, Any]]:
-        """Get all documents from a specific source type"""
-        return [doc for doc in self.documents if doc["source_type"] == source_type]
-    
-    def update_source_weights(self, weights: Dict[str, float]):
-        """Update source weights for retrieval"""
-        self.source_weights.update(weights)
-    
+        return [d for d in self.documents if d.get("source_type") == source_type]
+
+    def get_document_count(self) -> int:
+        return len(self.documents)
+
     def get_statistics(self) -> Dict[str, Any]:
-        """Get statistics about the vector store"""
-        source_counts = {}
+        source_counts: Dict[str, int] = {}
         for doc in self.documents:
-            source_type = doc.get("source_type", "unknown")
-            source_counts[source_type] = source_counts.get(source_type, 0) + 1
-        
+            st = doc.get("source_type", "unknown")
+            source_counts[st] = source_counts.get(st, 0) + 1
         return {
             "total_documents": len(self.documents),
             "index_size": self.index.ntotal,
             "dimension": self.dimension,
             "source_counts": source_counts,
-            "source_weights": self.source_weights
         }
-    
-    def save(self, filepath: Path):
-        """Save vector store to disk"""
-        # Save FAISS index
+
+    def save(self, filepath: Path) -> None:
+        filepath.mkdir(parents=True, exist_ok=True)
         faiss.write_index(self.index, str(filepath / "index.faiss"))
-        
-        # Save documents and metadata
         with open(filepath / "documents.pkl", "wb") as f:
             pickle.dump(self.documents, f)
-        
         with open(filepath / "embeddings.pkl", "wb") as f:
             pickle.dump(self.embeddings, f)
-        
-        # Save configuration
-        config = {
-            "dimension": self.dimension,
-            "source_weights": self.source_weights
-        }
-        
+        config = {"dimension": self.dimension}
         with open(filepath / "config.json", "w") as f:
             json.dump(config, f, indent=2)
-    
-    def load(self, filepath: Path):
-        """Load vector store from disk"""
-        # Load FAISS index
+
+    def load(self, filepath: Path) -> None:
         self.index = faiss.read_index(str(filepath / "index.faiss"))
-        
-        # Load documents and metadata
         with open(filepath / "documents.pkl", "rb") as f:
             self.documents = pickle.load(f)
-        
         with open(filepath / "embeddings.pkl", "rb") as f:
             self.embeddings = pickle.load(f)
-        
-        # Load configuration
         with open(filepath / "config.json", "r") as f:
-            config = json.load(f)
-            self.dimension = config["dimension"]
-            self.source_weights = config["source_weights"]
-    
-    def clear(self):
-        """Clear all documents from the store"""
+            cfg = json.load(f)
+            self.dimension = cfg["dimension"]
+        self._bm25_dirty = True
+
+    def clear(self) -> None:
         self.index = faiss.IndexFlatIP(self.dimension)
         self.documents = []
         self.embeddings = []
+        self._bm25 = None
+        self._bm25_dirty = True
+
+    def reset(self) -> None:
+        self.clear()

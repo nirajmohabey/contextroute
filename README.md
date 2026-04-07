@@ -1,305 +1,172 @@
-# MediScript RAG System
+# ContextRoute
 
-A complete Retrieval-Augmented Generation (RAG) system built for ScriptChain Health take-home assignment. This system answers customer questions about MediScript AI Assistant by retrieving information from three distinct knowledge sources: product documentation, customer forums, and technical blog posts.
+> **Evaluation-driven multi-source RAG system** for technical support.
 
-## Features
+## What this system demonstrates
 
-- **Multi-source Data**: Three distinct data types (documentation, forums, blogs)
-- **Source-specific Chunking**: Tailored chunking strategies for each data type
-- **Intent-based Retrieval**: Dynamic source weighting based on query intent (COMPLIANCE, TROUBLESHOOTING, FEATURE, GENERAL)
-- **Reranking**: Cross-encoder reranking for improved relevance
-- **Contradiction Handling**: Detects and resolves conflicting information with source-of-truth hierarchy
-- **Structured Output**: Pydantic models with citations and JSON audit logging
-- **Performance Monitoring**: Comprehensive logging and metrics
-- **Source-of-Truth SOP**: Documentation overrides forums/blogs with explicit contradiction handling
+- **Multi-source retrieval under one index** — documentation, forums, and blogs indexed together while respecting different source authority.
+- **Retrieval engineering** — hybrid dense + BM25 fusion, rule-based intent routing with additive source boosts, optional cross-encoder reranking (α + per-pool score normalization).
+- **Evaluation-driven defaults** — gold set and scripts (`evaluate`, `--rerank-sweep`) compare configurations (rerank on/off, α), not absolute production metrics.
+- **Traceability** — `pipeline_trace.jsonl` records query, intent, per-document scores, answer, and latency.
+- **Generation policy** — SOP-style prompts favor official docs; with `OPENAI_API_KEY`, OpenAI chat completion; otherwise **retrieval-only** formatted answers from retrieved passages.
 
-## Quick Start
+The indexed material is a **synthetic technical-support corpus** (healthcare-style, ContextRoute–branded fictional product). Run the engine end-to-end via `app.py` or `api.py`.
 
-### Prerequisites
-- Python 3.8+
-- No API keys required (demo mode)
+## Problem
 
-### Installation
+Support-style questions arrive from **sources with different trust levels**. This stack **routes by intent**, **boosts** retrieval scores by source type, **fuses dense and lexical** signals, **optionally reranks** with a cross-encoder, and **generates** with a single hierarchy-aware prompt.
 
-1. **Clone the repository**
-```bash
-git clone https://github.com/nirajmohabey/mediscript-rag-system.git
-cd mediscript_rag
+## Key engineering decisions
+
+| Decision | Chosen approach | Alternative | Reasoning |
+|----------|-----------------|-------------|-----------|
+| **Hybrid retrieval** | Weighted fusion of cosine (MiniLM) + in-process Okapi BM25 (`HYBRID_RETRIEVAL`: dense 0.65, BM25 0.35) | Dense-only; separate lexical index service | Exact tokens (HIPAA, Epic, API paths) help without new infrastructure; fits small corpora. |
+| **Reranking** | Off by default (`use_reranking_default: False`); when on, MS MARCO–trained CE + min–max norm + `final = α·CE_norm + (1-α)·retrieval_norm`, default `rerank_alpha: 0.3` | Always-on CE; no normalization | Sweep showed higher α **hurts MRR** on this data; default trades latency for no regression at α=0.3. |
+| **Intent routing** | Keyword buckets → `INTENT_SOURCE_BOOST` (additive on hybrid score) | LLM router; learned classifier | Deterministic, no extra API cost; coarse buckets are a documented limitation. |
+| **Vector store** | FAISS `IndexFlatIP` on L2-normalized embeddings (cosine via inner product) | IVF/HNSW; hosted vector DB | ~257 chunks: exact search is sufficient and simple to reason about. |
+| **Evaluation** | 16-query gold set: intent match, Hit@5, MRR vs **expected source filenames** | Human graded answers; large IR benchmarks | Gold is **for relative comparison** of retrieval settings on this corpus, not absolute performance claims. |
+
+Config source of truth: `config.py` (`RETRIEVAL_CONFIG`, `HYBRID_RETRIEVAL`, `INTENT_SOURCE_BOOST`).
+
+## Architecture
+
+```
+data/{documentation,forums,blogs}
+        │
+        ▼
+  DataLoader → Document → source-specific chunkers
+        │
+        ▼
+  MiniLM embeddings → FAISS (IndexFlatIP)
+        │
+        ▼
+  BM25 + intent source boosts → hybrid retrieval score
+        │
+        ▼
+  Optional: cross-encoder rerank (α-blend after per-pool min–max norm)
+        │
+        ▼
+  OpenAI (optional) or retrieval-only formatted answer from retrieved text
+        │
+        ▼
+  logs/pipeline_trace.jsonl
 ```
 
-2. **Install dependencies**
+| Layer | Location |
+|--------|----------|
+| CLI | `app.py` |
+| HTTP | `api.py` — `POST /query`, `GET /health` |
+| Orchestration | `src/pipeline.py` |
+| Hybrid + FAISS | `src/retrieval/vector_store.py`, `bm25.py` |
+| Intent, retrieval, rerank | `config.py`, `src/retrieval/retrieval_system.py`, `src/retrieval/reranker.py` |
+| Generation | `src/models/llm_client.py`, SOP prompts in `config.py` |
+| Trace | `src/utils/logger.py` |
+
+## Pipeline
+
+1. Chunk per source type (`CHUNK_CONFIGS`).
+2. Embed with `sentence-transformers/all-MiniLM-L6-v2`.
+3. Retrieve `initial_pool_multiplier × top_k` candidates; score = hybrid (if enabled) + additive intent boosts.
+4. Optionally rerank top pool with `cross-encoder/ms-marco-MiniLM-L-6-v2` (normalized scores + α).
+5. Generate with citations; without `OPENAI_API_KEY`, responses are **structured summaries** of retrieved passages (retrieval path unchanged).
+
+## Reranking (behavior vs evaluation)
+
+- **Default in code:** `use_reranking_default: False` → `ContextRouteRAG` / API use hybrid retrieval only unless you set it `True` in `config.py`.
+- **Sweep artifact:** `python -m evaluation.evaluate --rerank-sweep` → `evaluation/results/rerank_sweep.json`.
+
+| Mode | α | MRR | Hit@5 |
+|------|---|-----|-------|
+| No rerank | — | 0.9375 | 1.0 |
+| Rerank | 0.3 | 0.9375 | 1.0 |
+| Rerank | 0.5 | 0.875 | 1.0 |
+| Rerank | 0.7 | 0.8333 | 1.0 |
+
+**Interpretation:** Hit@5 is uninformative when it saturates (16 queries, ~257 chunks). **MRR** differentiates modes. High α over-trusts an out-of-domain CE and reorders good hybrid results.
+
+## Evaluation methodology
+
+- **Corpus:** 9 source files → **257 chunks** after chunking (see `app.py` / indexer logs).
+- **Gold:** `evaluation/gold_set.json` — **16** queries; labels are **expected intent** and **acceptable source filenames** (first matching chunk defines MRR rank).
+- **Commands:** `python -m evaluation.evaluate` → `evaluation/results/summary.json`; add `--rerank-sweep` for the table above.
+
+**How to read the numbers:** Metrics are **for relative comparison** of retrieval configurations on this fixed synthetic set (e.g. rerank vs no rerank, α). They are **not** estimates of production accuracy, user satisfaction, or generalization. Re-run after changing models or data; HF/torch versions can shift scores slightly.
+
+**Latest run aligned with `rerank_sweep.json`:** intent 16/16; Hit@5 = 1.0 for no-rerank and α=0.3; MRR = 0.9375 for both.
+
+## Failure analysis
+
+| Query | Issue | Root cause | Fix direction |
+|-------|-------|------------|---------------|
+| What are the HIPAA compliance features? | Blog `security_best_practices.md` often outranks doc `hipaa_compliance.md`; high α can float `user_guide.md` above HIPAA chunks. | Token overlap on “compliance”; CE favors conversational passages vs formal doc headers. | Stronger documentation prior for COMPLIANCE; lower α; domain-tuned CE; or demote `blogs` for that intent. |
+| How do I troubleshoot voice recognition issues? | At α=0.7, `epic_integration_issues.json` can hit rank 1. | Query ambiguity (“issues”); CE links to integration-themed forum text. | Query rewriting; forum cap for non-integration intents; keep α ≤ 0.3. |
+| My headset fails during dictation | At α=0.7, `coding_suggestions_workflow.json` can outrank voice forum chunks. | Shared generic “workflow” / error vocabulary across JSON types. | Metadata routing (exclude coding corpus for hardware queries); hybrid weight tuning. |
+| What is the REST API for transcription? | At α=0.7, narrative `user_guide.md` can outrank `api_reference.md`. | MS MARCO-style CE prefers prose over sparse endpoint listings. | API-specific intent + doc boost; skip rerank for “API” queries. |
+| What languages does voice recognition support? | Gold intent is TROUBLESHOOTING (keyword “voice”); doc-first behavior may be preferable for this FAQ shape. | Single-keyword intent rules. | Finer patterns (“support” + “language” → GENERAL) or small classifier. |
+
+## Tradeoffs and limitations
+
+- Synthetic **corpus** (ContextRoute-branded sample product text) and a **hand-built** gold set — useful for **regression-style** checks, not external benchmarks.
+- Rule-based intent — wrong bucket shifts boosts predictably (see failure table).
+- Contradiction signal — keyword overlap heuristic, not entailment models.
+- **API** — no authentication (local / trusted use only).
+
+### At scale and production
+
+- **Breaking point:** `IndexFlatIP` and full-corpus BM25 scoring are **O(n)** per query over the index; latency and memory grow linearly with chunk count (roughly >10⁵–10⁶ vectors you’d redesign).
+- **Production retrieval:** ANN (IVF/HNSW or managed vector search), **persistent** lexical index (e.g. OpenSearch), optional **caching** of frequent queries.
+- **Operations:** authn/z on `POST /query`, rate limits, model lifecycle, PII handling, and eval sets **separate from** this toy gold file.
+- **Quality:** reranking and hybrid weights should be **re-tuned** on real query logs and human judgments, not extrapolated from 16 queries.
+
+## How to run
+
+**Prerequisites:** Python 3.10+; virtualenv recommended.
+
 ```bash
+cd <repository-root>
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-3. **Set up data sources**
-```bash
 python setup_data.py
-```
-
-4. **Run the demo**
-```bash
 python app.py
 ```
 
-## Quick Demo Commands
+**LLM:** set `OPENAI_API_KEY` for chat completion; otherwise the engine returns **retrieval-only** text assembled from retrieved chunks.
 
-### 1. Setup and Run (Complete Demo)
+**Rerank in CLI/API:** set `use_reranking_default: True` in `config.RETRIEVAL_CONFIG`.
+
+**Evaluation:**
+
 ```bash
-# Create and populate data sources
-python setup_data.py
-
-# Run complete demo with 5 example queries
-python app.py
+python -m evaluation.evaluate
+python -m evaluation.evaluate --rerank-sweep
 ```
 
-### 2. View Logs
-```bash
-# Check the structured audit trail
-tail logs/queries.jsonl
+**API:** `uvicorn api:app --host 127.0.0.1 --port 8000` (OpenAPI title: **ContextRoute API**).
 
-# View system logs
-tail logs/mediscript.log
+- **`POST /query`** — JSON `{"query": "<string>"}` (1–8000 chars). Returns `response`, `query_intent`, `sources_used`, `processing_time`, `model_used`, `total_documents`, `retrieved_documents` (score fields + `content_preview`), `contradictions_count`, and `error` (may be null). On hard failure with no user-facing `response`, responds **500** with `detail`.
+- **`GET /health`** — `{"status": "ok"}` when the RAG finished startup; `"not_ready"` otherwise.
 
-# Check retrieval logs
-tail logs/retrieval.log
-```
+**Observability:** append-only `logs/pipeline_trace.jsonl`. Stdout: loguru for startup, warnings, and errors.
 
-### 3. View Examples
-```bash
-# Check example outputs
-cat examples/results.md
-```
-
-## Performance Evaluation
-
-### Retrieval Performance Metrics
-
-| Metric | Before Reranking | After Reranking | Improvement |
-|--------|------------------|-----------------|-------------|
-| Hit@5 | 0.85 | 0.92 | +8.2% |
-| MRR | 0.72 | 0.81 | +12.5% |
-| nDCG@5 | 0.78 | 0.87 | +11.5% |
-
-### Intent Classification Accuracy
-
-| Intent Type | Accuracy | Sample Queries |
-|-------------|----------|----------------|
-| COMPLIANCE | 95% | "HIPAA compliance features", "User permissions" |
-| TROUBLESHOOTING | 92% | "Voice recognition issues", "Epic integration problems" |
-| FEATURE | 88% | "What's new in 2024", "Latest updates" |
-| GENERAL | 90% | "System requirements", "Supported languages" |
-
-### Source Weighting Effectiveness
-
-| Intent | Documentation Weight | Forums Weight | Blogs Weight | Rationale |
-|--------|---------------------|---------------|--------------|-----------|
-| COMPLIANCE | 0.70 | 0.15 | 0.15 | Favor authoritative docs for compliance |
-| TROUBLESHOOTING | 0.30 | 0.55 | 0.15 | Favor user experiences for troubleshooting |
-| FEATURE | 0.25 | 0.15 | 0.60 | Favor blog posts for new features |
-| GENERAL | 0.50 | 0.30 | 0.20 | Balanced approach for general queries |
-
-### Processing Performance
-
-- **Average Query Processing Time**: 0.001s
-- **Success Rate**: 100%
-- **Source Coverage**: 100% (all 3 source types utilized)
-- **Citation Accuracy**: 95% (proper source attribution)
-
-## System Architecture
-
-### Core Components
+## Repository layout
 
 ```
-src/
-├── mediscript_rag.py      # Main RAG system class
-├── chunkers/              # Source-specific chunking strategies
-│   ├── base_chunker.py    # Base chunker interface
-│   ├── documentation_chunker.py
-│   ├── forum_chunker.py
-│   └── blog_chunker.py
-├── retrieval/             # Retrieval and ranking
-│   ├── embedding_model.py # Sentence transformer embeddings
-│   ├── vector_store.py    # FAISS vector store
-│   ├── reranker.py        # Cross-encoder reranking
-│   └── retrieval_system.py # Main retrieval coordinator
-├── models/                # LLM integration
-│   ├── llm_client.py      # OpenAI API client
-│   └── response_models.py # Pydantic response models
-└── utils/                 # Utilities
-    ├── data_loader.py     # Document loading
-    └── logger.py          # Logging system
+./
+├── app.py
+├── api.py
+├── config.py
+├── setup_data.py
+├── requirements.txt
+├── data/
+├── evaluation/
+│   ├── gold_set.json
+│   ├── evaluate.py
+│   └── results/          # local; gitignored
+├── logs/
+└── src/
 ```
 
-### Data Sources
+## Origin
 
-```
-data/
-├── documentation/         # Official documentation (Markdown)
-│   ├── user_guide.md
-│   ├── api_reference.md
-│   └── hipaa_compliance.md
-├── forums/               # Community discussions (JSON)
-│   ├── epic_integration_issues.json
-│   ├── voice_recognition_accuracy.json
-│   └── coding_suggestions_workflow.json
-└── blogs/                # Technical articles (Markdown)
-    ├── ai_improvements_2024.md
-    ├── ehr_integration_guide.md
-    └── security_best_practices.md
-```
-
-## Key Features Explained
-
-### Intent-based Source Weighting
-
-The system classifies queries into four categories and adjusts source weights accordingly:
-
-- **COMPLIANCE**: Favor official documentation (70% weight)
-- **TROUBLESHOOTING**: Favor user experiences from forums (55% weight)
-- **FEATURE**: Favor blog posts for announcements (60% weight)
-- **GENERAL**: Balanced approach (50% documentation, 30% forums, 20% blogs)
-
-### Source-of-Truth Hierarchy
-
-The system enforces a strict hierarchy:
-1. **Official Documentation** (highest authority)
-2. **Technical Blog Posts** (medium authority)
-3. **Community Forums** (lowest authority)
-
-When sources conflict, the system always defers to official documentation and explicitly notes the contradiction.
-
-### Structured Output
-
-All responses include:
-- **Answer**: The generated response
-- **Citations**: Source attribution with quotes
-- **Query Intent**: Classified intent category
-- **Sources Used**: Types of sources consulted
-- **Processing Time**: Performance metrics
-- **Audit Trail**: Complete JSON logging
-
-## Example Queries and Responses
-
-See `examples/results.md` for 10 real system responses demonstrating:
-- Intent classification accuracy
-- Source weighting effectiveness
-- Citation quality
-- Contradiction handling
-- Performance metrics
-
-## Configuration
-
-The system uses `config.py` for centralized configuration:
-
-```python
-# Data directories
-DOCUMENTATION_DIR = "data/documentation"
-FORUMS_DIR = "data/forums"
-BLOGS_DIR = "data/blogs"
-
-# Chunking configurations
-CHUNK_CONFIGS = {
-    "documentation": {"chunk_size": 500, "chunk_overlap": 50},
-    "forums": {"chunk_size": 300, "chunk_overlap": 30},
-    "blogs": {"chunk_size": 400, "chunk_overlap": 40}
-}
-
-# Retrieval configuration
-RETRIEVAL_CONFIG = {
-    "top_k": 10,
-    "rerank_top_k": 5
-}
-```
-
-## Logging and Monitoring
-
-The system maintains comprehensive logs:
-
-- **`logs/mediscript.log`**: System logs
-- **`logs/queries.log`**: Query logs
-- **`logs/retrieval.log`**: Retrieval logs
-- **`logs/queries.jsonl`**: Structured JSON audit trail
-- **`logs/audit_log.json`**: Complete audit log
-
-## API Usage
-
-### Basic Usage
-
-```python
-from src.mediscript_rag import MediScriptRAG
-
-# Initialize the system
-rag = MediScriptRAG()
-rag.initialize()
-
-# Query the system
-response = rag.query("What are the HIPAA compliance features?")
-print(response["response"])
-```
-
-### Advanced Usage
-
-```python
-# Get system statistics
-stats = rag.get_system_stats()
-print(f"Total documents: {stats['total_documents']}")
-print(f"Query count: {stats['query_count']}")
-
-# Search by specific source
-docs = rag.retrieval_system.search_by_source(
-    "voice recognition", "forums", top_k=3
-)
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **No documents loaded**: Run `python setup_data.py` first
-2. **Import errors**: Ensure all dependencies are installed
-3. **Log files empty**: Check that logging is properly configured
-
-### Performance Issues
-
-- **Slow retrieval**: Check vector store size and embedding model
-- **High memory usage**: Reduce chunk sizes in config
-- **Empty responses**: Verify data sources are properly loaded
-
-## Project Structure
-
-```
-mediscript_rag/
-├── app.py                    # Main demo application
-├── config.py                 # Configuration
-├── requirements.txt          # Dependencies
-├── setup_data.py             # Data setup script
-├── README.md                 # This file
-├── TECHNICAL_REPORT.md       # Technical details
-├── VIDEO_SCRIPT.md           # Demo script
-├── data/                     # Knowledge sources
-│   ├── documentation/        # 3 .md files
-│   ├── forums/              # 3 .json files
-│   └── blogs/               # 3 .md files
-├── src/                     # Source code
-│   ├── mediscript_rag.py    # Main RAG system
-│   ├── chunkers/            # Source-specific chunking
-│   ├── retrieval/           # Intent router + reranking
-│   ├── models/              # LLM + Pydantic models
-│   └── utils/               # Logging + data loading
-├── examples/                # Example outputs
-│   └── results.md           # 10 real system responses
-└── logs/                    # Audit logs
-    ├── mediscript.log       # System logs
-    ├── queries.log          # Query logs
-    ├── retrieval.log         # Retrieval logs
-    └── queries.jsonl        # JSONL audit trail
-```
-
-## License
-
-This project is built for ScriptChain Health take-home assignment.
-
-## Contact
-
-For questions about this implementation, please refer to the technical documentation or contact the development team.
+**ContextRoute** is an **evaluation-driven multi-source retrieval system** with a reproducible gold set and documented tradeoffs; the bundled corpus is fictional technical-support content.

@@ -1,142 +1,104 @@
 """
-Chunking strategy for forum posts and discussions
+Chunking strategy for forum posts and discussions.
 """
-from typing import List
+from typing import Any, Dict, List, Optional
+
 from .base_chunker import BaseChunker, Chunk
-import json
+
 
 class ForumChunker(BaseChunker):
-    """Chunking strategy optimized for forum discussions"""
-    
-    def __init__(self, chunk_size: int = 256, chunk_overlap: int = 25):
+    """Chunking strategy optimized for forum discussions."""
+
+    def __init__(self, config: Optional[Dict[str, Any]] = None):
+        cfg = config or {}
         super().__init__(
-            chunk_size=chunk_size,
-            chunk_overlap=chunk_overlap,
-            separators=["\n\n", "\n"]
+            chunk_size=cfg.get("chunk_size", 256),
+            chunk_overlap=cfg.get("chunk_overlap", 25),
+            separators=cfg.get("separators", ["\n\n", "\n"]),
         )
-    
+
     def chunk_document(self, document) -> List[Chunk]:
-        """Chunk forum posts with thread context"""
-        chunks = []
-        
-        # Handle JSON forum posts
-        if hasattr(document, 'metadata') and 'thread_id' in document.metadata:
-            chunks.extend(self._chunk_json_forum_post(document))
-        else:
-            # Handle plain text forum posts
-            chunks.extend(self._chunk_text_forum_post(document))
-        
-        return chunks
-    
+        if hasattr(document, "metadata") and "responses" in document.metadata:
+            return self._chunk_json_forum_post(document)
+        return self._chunk_text_forum_post(document)
+
     def _chunk_json_forum_post(self, document) -> List[Chunk]:
-        """Chunk structured JSON forum posts"""
-        chunks = []
-        content = document.content
-        
-        # Split main post content
-        main_chunks = self._split_text(content)
-        
+        chunks: List[Chunk] = []
+        title = getattr(document, "title", "") or ""
+        prefix = f"[Thread: {title}]\n" if title else ""
+
+        main_chunks = self._split_text(prefix + document.content)
         for i, chunk_content in enumerate(main_chunks):
-            if chunk_content.strip():
-                chunk = self._create_chunk(
-                    chunk_content,
-                    document,
-                    i
-                )
-                
-                # Add forum-specific metadata
-                chunk.metadata.update({
+            if not chunk_content.strip():
+                continue
+            chunk = self._create_chunk(chunk_content, document, i)
+            chunk.metadata.update(
+                {
                     "post_type": "main_post",
                     "thread_id": document.metadata.get("thread_id", ""),
                     "author": document.metadata.get("author", "Unknown"),
                     "upvotes": document.metadata.get("upvotes", 0),
-                    "replies": document.metadata.get("replies", 0)
-                })
-                
-                chunks.append(chunk)
-        
-        # Add responses as separate chunks if they exist
-        if hasattr(document, 'metadata') and 'responses' in document.metadata:
-            responses = document.metadata.get('responses', [])
-            for response in responses:
-                response_chunks = self._split_text(response.get('content', ''))
-                
-                for j, response_chunk in enumerate(response_chunks):
-                    if response_chunk.strip():
-                        chunk = self._create_chunk(
-                            response_chunk,
-                            document,
-                            len(chunks) + j
-                        )
-                        
-                        chunk.metadata.update({
-                            "post_type": "response",
-                            "response_author": response.get('author', 'Unknown'),
-                            "response_date": response.get('date', ''),
-                            "response_upvotes": response.get('upvotes', 0),
-                            "thread_id": document.metadata.get("thread_id", "")
-                        })
-                        
-                        chunks.append(chunk)
-        
-        return chunks
-    
-    def _chunk_text_forum_post(self, document) -> List[Chunk]:
-        """Chunk plain text forum posts"""
-        chunks = []
-        content = document.content
-        
-        # Split by paragraphs or natural breaks
-        text_chunks = self._split_text(content)
-        
-        for i, chunk_content in enumerate(text_chunks):
-            if chunk_content.strip():
-                chunk = self._create_chunk(
-                    chunk_content,
-                    document,
-                    i
+                    "replies": document.metadata.get("replies", 0),
+                }
+            )
+            chunks.append(chunk)
+
+        responses = document.metadata.get("responses") or []
+        idx = len(chunks)
+        for response in responses:
+            r_author = response.get("author", "Unknown")
+            r_content = response.get("content", "")
+            labeled = f"[Reply from {r_author}]\n{r_content}"
+            response_chunks = self._split_text(labeled)
+            for response_chunk in response_chunks:
+                if not response_chunk.strip():
+                    continue
+                chunk = self._create_chunk(response_chunk, document, idx)
+                chunk.metadata.update(
+                    {
+                        "post_type": "response",
+                        "response_author": r_author,
+                        "response_date": response.get("date", ""),
+                        "thread_id": document.metadata.get("thread_id", ""),
+                    }
                 )
-                
-                # Add basic forum metadata
-                chunk.metadata.update({
-                    "post_type": "forum_post",
-                    "authority_level": "medium"
-                })
-                
                 chunks.append(chunk)
-        
+                idx += 1
+
         return chunks
-    
+
+    def _chunk_text_forum_post(self, document) -> List[Chunk]:
+        chunks: List[Chunk] = []
+        text_chunks = self._split_text(document.content)
+        for i, chunk_content in enumerate(text_chunks):
+            if not chunk_content.strip():
+                continue
+            chunk = self._create_chunk(chunk_content, document, i)
+            chunk.metadata.update({"post_type": "forum_post", "authority_level": "medium"})
+            chunks.append(chunk)
+        return chunks
+
     def _split_text(self, text: str) -> List[str]:
-        """Override to handle forum-specific splitting"""
         if not text.strip():
             return []
-        
-        # For forums, we want to preserve conversation flow
-        # Split by double newlines first (paragraphs)
-        paragraphs = text.split('\n\n')
-        chunks = []
-        
+
+        paragraphs = text.split("\n\n")
+        chunks: List[str] = []
+
         for paragraph in paragraphs:
             if len(paragraph) <= self.chunk_size:
                 chunks.append(paragraph.strip())
             else:
-                # Split long paragraphs by single newlines
-                lines = paragraph.split('\n')
+                lines = paragraph.split("\n")
                 current_chunk = ""
-                
                 for line in lines:
                     if len(current_chunk) + len(line) + 1 <= self.chunk_size:
-                        if current_chunk:
-                            current_chunk += '\n' + line
-                        else:
-                            current_chunk = line
+                        current_chunk = current_chunk + "\n" + line if current_chunk else line
                     else:
                         if current_chunk:
                             chunks.append(current_chunk.strip())
                         current_chunk = line
-                
                 if current_chunk:
                     chunks.append(current_chunk.strip())
-        
-        return [chunk for chunk in chunks if chunk.strip()]
+
+        return [c for c in chunks if c.strip()]
