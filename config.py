@@ -15,6 +15,18 @@ BLOGS_DIR = DATA_DIR / "blogs"
 
 PIPELINE_TRACE_LOG = LOGS_DIR / "pipeline_trace.jsonl"
 
+# API safety (optional X-Session-ID; rate limit; query timeout). Does not affect retrieval math.
+API_MAX_SESSIONS = 100
+API_RATE_LIMIT_PER_MINUTE = 30
+API_RATE_LIMIT_WINDOW_SECONDS = 60.0
+API_RATE_LIMIT_MAX_IPS = 2000
+# 0 = no query timeout (wait for completion). Otherwise soft cap in seconds.
+API_QUERY_TIMEOUT_SECONDS = 10.0
+
+# BM25: when corpus size exceeds this, score BM25 only on top-N by dense similarity (same Okapi per doc).
+# 0 = score all documents (default; identical to previous behavior for typical corpus sizes).
+BM25_MAX_DOCUMENTS_SCORED = 0
+
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 LLM_MODEL = "gpt-3.5-turbo"

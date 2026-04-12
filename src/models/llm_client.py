@@ -52,10 +52,9 @@ class LLMClient:
         contradictions = contradictions or []
 
         try:
-            context = self._build_context(context_docs)
-            prompt = self._build_prompt(query, context, contradictions)
-
             if self.client:
+                context = self._build_context(context_docs)
+                prompt = self._build_prompt(query, context, contradictions)
                 response = self.client.chat.completions.create(
                     model=self.model,
                     messages=[
@@ -86,6 +85,9 @@ class LLMClient:
             except ValueError:
                 intent_enum = QueryIntent.GENERAL
 
+            resolved_processing_time = (
+                processing_time if processing_time > 0 else (time.time() - start_time)
+            )
             structured_response = ContextRouteResponse(
                 query=query,
                 answer=response_text,
@@ -93,7 +95,7 @@ class LLMClient:
                 contradictions=contradiction_objects,
                 query_intent=intent_enum,
                 sources_used=sources_used,
-                processing_time=processing_time,
+                processing_time=resolved_processing_time,
                 model_used=self.model,
                 timestamp=datetime.now(),
                 total_documents=total_documents,

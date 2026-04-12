@@ -146,6 +146,7 @@ class ContextRouteRAG:
         try:
             if verbose:
                 print(f"Searching for: {question!r}")
+            query_intent = self.retrieval_system.classify_query_intent(question)
             retrieved_docs = self.retrieval_system.search(
                 question,
                 top_k=RETRIEVAL_CONFIG["top_k"],
@@ -164,27 +165,28 @@ class ContextRouteRAG:
                     "contradictions": [],
                     "processing_time": elapsed,
                     "total_documents": self.total_documents,
-                    "query_intent": self.retrieval_system.classify_query_intent(question),
+                    "query_intent": query_intent,
                 }
 
-            print(f"Retrieved {len(retrieved_docs)} chunks for context")
+            if verbose:
+                print(f"Retrieved {len(retrieved_docs)} chunks for context")
             contradictions = self.retrieval_system.get_contradictions(question, retrieved_docs)
-            if contradictions:
+            if verbose and contradictions:
                 print(f"Potential contradictions flagged: {len(contradictions)}")
 
-            print("Generating response...")
-            query_intent = self.retrieval_system.classify_query_intent(question)
-            processing_time = time.time() - start_time
+            if verbose:
+                print("Generating response...")
 
             response_data = self.llm_client.generate_response(
                 question,
                 retrieved_docs,
                 contradictions,
                 query_intent=query_intent,
-                processing_time=processing_time,
+                processing_time=0.0,
                 total_documents=self.total_documents,
                 user_id=user_id,
             )
+            processing_time = time.time() - start_time
 
             contextroute_logger.log_pipeline_trace(
                 query=question,

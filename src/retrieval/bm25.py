@@ -35,23 +35,31 @@ class BM25Index:
         for w, freq in df.items():
             self.idf[w] = math.log((self.N - freq + 0.5) / (freq + 0.5) + 1.0)
 
+    def _score_one_doc(self, doc_idx: int, q_terms: List[str]) -> float:
+        doc = self.tokenized[doc_idx]
+        dl = len(doc) or 1
+        tf: dict = {}
+        for w in doc:
+            tf[w] = tf.get(w, 0) + 1
+        s = 0.0
+        for w in q_terms:
+            if w not in tf:
+                continue
+            idf = self.idf.get(w, 0.0)
+            f = tf[w]
+            denom = f + self.k1 * (1 - self.b + self.b * dl / (self.avgdl or 1.0))
+            s += idf * (f * (self.k1 + 1)) / denom
+        return s
+
     def scores(self, query: str) -> List[float]:
         if self.N == 0:
             return []
         q_terms = _tokenize(query)
-        out: List[float] = []
-        for doc in self.tokenized:
-            dl = len(doc) or 1
-            tf: dict = {}
-            for w in doc:
-                tf[w] = tf.get(w, 0) + 1
-            s = 0.0
-            for w in q_terms:
-                if w not in tf:
-                    continue
-                idf = self.idf.get(w, 0.0)
-                f = tf[w]
-                denom = f + self.k1 * (1 - self.b + self.b * dl / (self.avgdl or 1.0))
-                s += idf * (f * (self.k1 + 1)) / denom
-            out.append(s)
-        return out
+        return [self._score_one_doc(i, q_terms) for i in range(self.N)]
+
+    def scores_for_indices(self, query: str, indices: List[int]) -> List[float]:
+        """Same Okapi score as scores()[i] for each i in indices (for capped BM25 scoring)."""
+        if self.N == 0:
+            return []
+        q_terms = _tokenize(query)
+        return [self._score_one_doc(int(i), q_terms) for i in indices]

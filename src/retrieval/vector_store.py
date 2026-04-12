@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import faiss
 import numpy as np
 
-from config import HYBRID_RETRIEVAL
+from config import BM25_MAX_DOCUMENTS_SCORED, HYBRID_RETRIEVAL
 
 
 class VectorStore:
@@ -92,13 +92,20 @@ class VectorStore:
 
         q = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
         q = q / (np.linalg.norm(q) + 1e-12)
-        dense = np.zeros(n, dtype=np.float64)
-        for i, emb in enumerate(self.embeddings):
-            e = np.asarray(emb, dtype=np.float32).reshape(-1)
-            e = e / (np.linalg.norm(e) + 1e-12)
-            dense[i] = float(np.dot(q, e))
+        emb_matrix = np.asarray(self.embeddings, dtype=np.float32)
+        # Embeddings are normalized in add_documents; this vectorized dot avoids per-item Python loops.
+        dense = np.dot(emb_matrix, q).astype(np.float64, copy=False)
 
-        bm25 = np.array(self._bm25.scores(query_text), dtype=np.float64)
+        cap = int(BM25_MAX_DOCUMENTS_SCORED) if BM25_MAX_DOCUMENTS_SCORED else 0
+        if cap > 0 and n > cap:
+            top_idx = np.argsort(-dense)[:cap]
+            top_list = [int(i) for i in top_idx]
+            bm25_vals = self._bm25.scores_for_indices(query_text, top_list)
+            bm25 = np.zeros(n, dtype=np.float64)
+            for idx, val in zip(top_list, bm25_vals):
+                bm25[idx] = float(val)
+        else:
+            bm25 = np.array(self._bm25.scores(query_text), dtype=np.float64)
 
         d_norm = (dense - dense.min()) / (dense.max() - dense.min() + 1e-12)
         b_norm = (bm25 - bm25.min()) / (bm25.max() - bm25.min() + 1e-12)
