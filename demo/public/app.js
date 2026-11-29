@@ -1,0 +1,155 @@
+import './schematic.js';
+import {showReference} from './reference.js';
+
+const $ = id => document.getElementById(id);
+const names = {documentation:'Documentation', forums:'Forum', blogs:'Engineering blog'};
+const prettyFileNames = {
+  'api_reference.md':'API reference', 'hipaa_compliance.md':'HIPAA compliance', 'user_guide.md':'User guide',
+  'ai_improvements_2024.md':'AI improvements in 2024', 'ehr_integration_guide.md':'EHR integration guide',
+  'security_best_practices.md':'Security best practices', 'coding_suggestions_workflow.json':'Coding suggestions workflow',
+  'epic_integration_issues.json':'Epic integration issues', 'voice_recognition_accuracy.json':'Voice recognition accuracy'
+};
+const dots = {documentation:'doc',forums:'forum',blogs:'blog'};
+function el(tag, className, content) {
+  const node = document.createElement(tag);
+  if(className) node.className = className;
+  if(content != null) node.textContent = content;
+  return node;
+}
+const number = n => typeof n === 'number' && Number.isFinite(n) ? n.toFixed(3) : '—';
+
+function excerpt(text) {
+  const quote = el('blockquote');
+  let inCode = false;
+  for(const line of text.split('\n')) {
+    if(line.trimStart().startsWith('```')) {inCode = !inCode;continue;}
+    const row=el('div','excerpt-line');
+    if(inCode) row.append(el('code','',line));
+    else if(/^\[Section: .*\]$/.test(line)) continue;
+    else {
+      const heading=line.match(/^#{1,6}\s+(.+)/);
+      const content=heading ? heading[1] : line.replace(/^\s*[-*]\s+/,'• ');
+      if(heading) row.classList.add('excerpt-heading');
+      for(const part of content.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)) {
+        if(part.startsWith('**') && part.endsWith('**') && part.length>4) row.append(el('strong','',part.slice(2,-2)));
+        else if(part.startsWith('`') && part.endsWith('`') && part.length>2) row.append(el('code','',part.slice(1,-1)));
+        else row.append(document.createTextNode(part));
+      }
+    }
+    quote.append(row);
+  }
+  return quote;
+}
+
+function passage(item,index) {
+  const details = el('details','passage');
+  details.open = index === 0;
+  const summary = el('summary');
+  const plus = el('span','expand','+');
+  plus.setAttribute('aria-hidden','true');
+  summary.append(el('span','rank',String(index+1).padStart(2,'0')),el('span','source-dot '+(dots[item.type]||'')),
+    el('span','passage-title',prettyFileNames[item.file] || item.file),el('span','type',names[item.type] || item.type),el('span','score','Score '+number(item.score)),plus);
+  const body = el('div','detail-body');
+  body.append(excerpt(item.text));
+  const scores = el('div','score-list');
+  const components = [['Dense',item.dense],['BM25',item.bm25],['Intent boost',item.boost]];
+  for(const [key,value] of components) if(value != null) scores.append(el('span','',key+' '+number(value)));
+  body.append(scores);
+  if(Object.hasOwn(names,item.type) && Object.hasOwn(prettyFileNames,item.file)){
+    const link = el('a','source-file','Read '+item.file+' on GitHub');
+    link.href='https://github.com/nirajmohabey/contextroute/blob/main/data/'+item.type+'/'+encodeURIComponent(item.file);
+    body.append(link);
+  }
+  details.append(summary,body);
+  return details;
+}
+function showResults(query,data) {
+  const body=$('result-body');
+  const trace=el('div','trace');
+  trace.append(el('p','last-query',query));
+  const route = el('p','','Intent ');
+  route.append(el('strong','',data.intent.toLowerCase()));
+  const mode = el('p','','Retrieval ');
+  mode.append(el('strong','',data.mode==='hybrid'?'MiniLM + BM25':'BM25'));
+  trace.append(route,mode);
+  const duration = el('p','','Search time ');
+  duration.append(el('strong','',Math.round(data.elapsed_ms)+' ms'));
+  trace.append(duration);
+  body.replaceChildren(trace);
+  $('result-meta').textContent = data.results.length+' passages';
+  if(data.results.length) {
+    body.append(...data.results.map(passage));
+    body.append(el('p','score-note','Ranking uses 65% dense similarity and 35% BM25 keyword relevance, then adds a source boost based on the question’s intent.'));
+  } else {
+    body.append(el('p','result-empty','No relevant passages found. Try a question about the API, Epic integration, or voice recognition.'));
+  }
+  $('status').textContent='Search complete. '+data.results.length+' passages for '+query;
+}
+let pending;
+async function search() {
+  const input=$('question');
+  const query=input.value.trim();
+  if(!query || !/[\p{L}\p{N}]/u.test(query)) {
+    input.setCustomValidity('Enter a question containing a letter or number.');
+    input.reportValidity(); return;
+  }
+  pending?.abort();
+  const request = new AbortController();
+  pending = request;
+  const run=$('run');
+  let timedOut=false;
+  const timer=setTimeout(()=>{timedOut=true;request.abort();},55000);
+  run.disabled=true; run.lastElementChild.textContent='Searching…'; $('error').hidden=true;
+  $('results').setAttribute('aria-busy','true'); $('status').textContent='Searching the corpus.';
+  try {
+    const res=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),signal:request.signal});
+    if(!res.ok) throw new Error('Search returned '+res.status);
+    const data=await res.json();
+    if(pending!==request) return;
+    showResults(query,data);
+    if(!$('playground').hidden) {
+      $('result-title').focus({preventScroll:true});
+      $('results').scrollIntoView({block:'nearest'});
+    }
+  } catch(e) {
+    if(pending!==request || (e.name==='AbortError' && !timedOut)) return;
+    $('error').hidden=false;
+    $('error').textContent=timedOut?'The search took longer than expected. Run the query again.':'Search is temporarily unavailable. Run the query again to retry.';
+    $('status').textContent='Search failed.';
+  } finally {
+    clearTimeout(timer);
+    if(pending===request) {
+      pending=null;run.disabled=false;run.lastElementChild.textContent='Run query';$('results').removeAttribute('aria-busy');
+    }
+  }
+}
+$('query-form').addEventListener('submit',e=>{e.preventDefault();search();});
+$('question').addEventListener('input',e=>e.target.setCustomValidity(''));
+$('question').addEventListener('keydown',e=>{
+  if(e.key==='Enter' && (e.ctrlKey || e.metaKey)){e.preventDefault();$('query-form').requestSubmit();}
+});
+document.querySelectorAll('[data-query]').forEach(button=>button.addEventListener('click',()=>{
+  $('question').value=button.dataset.query;
+  $('question').setCustomValidity('');
+  $('query-form').requestSubmit();
+}));
+async function navigate(moveFocus=false) {
+  const path=location.hash.slice(1);
+  const view=['corpus','evaluation'].includes(path)?path:'playground';
+  $('playground').hidden=view!=='playground';$('reference').hidden=view==='playground';
+  for(const link of document.querySelectorAll('[data-view]')) {
+    if(link.dataset.view===view) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const titles={playground:'Retrieval playground',corpus:'Source corpus',evaluation:'Retrieval evaluation'};
+  document.title=titles[view]+' · ContextRoute';
+  if(view!=='playground'){
+    const region=el('div');$('reference').replaceChildren(region);
+    try {await showReference(view,region);}
+    catch {region.replaceChildren(el('p','error','This view could not load. Refresh the page to retry.'));}
+  }
+  if(moveFocus && location.hash.slice(1)===view){$('main').focus({preventScroll:true});window.scrollTo(0,0);}
+}
+window.addEventListener('hashchange',()=>navigate(true));
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
+navigate();

@@ -2,6 +2,12 @@
 
 > **Evaluation-driven multi-source RAG system** for technical support.
 
+[Open the live retrieval playground](https://contextroute.vercel.app/) · [Browse the corpus](https://contextroute.vercel.app/#corpus) · [Explore the evaluation](https://contextroute.vercel.app/#evaluation)
+
+The public demo accepts free-text questions and shows the five highest-ranked passages when it finds a relevant match. Each passage links to its source and shows its dense, BM25 and intent-boost scores. The Vercel function uses a bundled quantized MiniLM query encoder and 257 precomputed corpus embeddings. It runs without an external model API or visitor credentials. The optional completion model and cross-encoder reranking are available in the full Python project.
+
+To run the website locally, use `vercel dev` from `demo/` with Python 3.12. The Vercel project uses `demo/` as its root directory. To run the hosted engine's checks independently, install `demo/requirements.txt` in a Python 3.12 environment and run `python demo/tools/test_search.py` from the repository root.
+
 ## What this system demonstrates
 
 - **Multi-source retrieval under one index** — documentation, forums, and blogs indexed together while respecting different source authority.
@@ -68,7 +74,7 @@ data/{documentation,forums,blogs}
 2. Embed with `sentence-transformers/all-MiniLM-L6-v2`.
 3. Retrieve `initial_pool_multiplier × top_k` candidates; score = hybrid (if enabled) + additive intent boosts.
 4. Optionally rerank top pool with `cross-encoder/ms-marco-MiniLM-L-6-v2` (normalized scores + α).
-5. Generate with citations; without `OPENAI_API_KEY`, responses are **structured summaries** of retrieved passages (retrieval path unchanged).
+5. Generate with citations. If no API key is configured or the provider returns no usable completion, show retrieved passages and report `model_used` as `retrieval-only` in the response and trace.
 
 ## Reranking (behavior vs evaluation)
 
@@ -80,7 +86,7 @@ data/{documentation,forums,blogs}
 | No rerank | — | 0.9375 | 1.0 |
 | Rerank | 0.3 | 0.9375 | 1.0 |
 | Rerank | 0.5 | 0.875 | 1.0 |
-| Rerank | 0.7 | 0.8333 | 1.0 |
+| Rerank | 0.7 | 0.8438 | 1.0 |
 
 **Interpretation:** Hit@5 is uninformative when it saturates (16 queries, ~257 chunks). **MRR** differentiates modes. High α over-trusts an out-of-domain CE and reorders good hybrid results.
 
@@ -92,7 +98,7 @@ data/{documentation,forums,blogs}
 
 **How to read the numbers:** Metrics are **for relative comparison** of retrieval configurations on this fixed synthetic set (e.g. rerank vs no rerank, α). They are **not** estimates of production accuracy, user satisfaction, or generalization. Re-run after changing models or data; HF/torch versions can shift scores slightly.
 
-**Latest run aligned with `rerank_sweep.json`:** intent 16/16; Hit@5 = 1.0 for no-rerank and α=0.3; MRR = 0.9375 for both.
+The November 29, 2026 CPU run used PyTorch 2.1.2, sentence-transformers 3.4.1, and FAISS 1.13.2. All 16 queries matched their expected intent. An expected source appeared in the top five for every query at all four settings.
 
 ## Failure analysis
 

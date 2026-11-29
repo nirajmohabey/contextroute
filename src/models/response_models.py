@@ -51,7 +51,7 @@ class ContextRouteResponse(BaseModel):
     query_intent: QueryIntent = Field(..., description="Classified query intent")
     sources_used: List[SourceType] = Field(..., description="Types of sources consulted")
     processing_time: float = Field(..., description="Time taken to process query in seconds")
-    model_used: str = Field(..., description="LLM model used for generation")
+    model_used: str = Field(..., description="Completion model identifier or retrieval-only for passage summaries")
     timestamp: datetime = Field(default_factory=datetime.now, description="Response timestamp")
     total_documents: int = Field(..., description="Total documents in the system")
 
