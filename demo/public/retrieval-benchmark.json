@@ -60,8 +60,8 @@
             "negativesAnswered": 5
           },
           "crossEncoder": {
-            "positivesAnswered": 11,
-            "positiveEvidenceAnswers": 11,
+            "positivesAnswered": 14,
+            "positiveEvidenceAnswers": 14,
             "negativesAbstained": 8,
             "negativesAnswered": 0
           }
@@ -92,8 +92,8 @@
             "negativesAnswered": 5
           },
           "crossEncoder": {
-            "positivesAnswered": 11,
-            "positiveEvidenceAnswers": 11,
+            "positivesAnswered": 14,
+            "positiveEvidenceAnswers": 14,
             "negativesAbstained": 8,
             "negativesAnswered": 0
           }
@@ -138,15 +138,15 @@
               "crossEncoder": {
                 "answered": true,
                 "evidenceMatched": null,
-                "file": "security_best_practices.md",
-                "rank": 1,
-                "text": "- **Administrative Safeguards**: Security policies, workforce training, access management\n- **Physical Safeguards**: Facility access controls, workstation security, device controls\n- **Technical Safeguards**: Access control, audit controls, integrity controls, transmission security",
-                "citationId": "blogs_security_best_practices.md_5"
+                "file": "hipaa_compliance.md",
+                "rank": 2,
+                "text": "ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.",
+                "citationId": "documentation_hipaa_compliance.md_0"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.387978553771973,
+              "best_logit": 3.7142066955566406,
               "accepted": true
             }
           },
@@ -183,7 +183,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.9302256107330322,
+              "best_logit": 3.8060178756713867,
               "accepted": true
             }
           }
@@ -233,7 +233,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -0.7471588253974915,
+              "best_logit": -1.3076335191726685,
               "accepted": false
             }
           },
@@ -270,7 +270,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -0.8558085560798645,
+              "best_logit": -1.5662155151367188,
               "accepted": false
             }
           }
@@ -320,7 +320,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.1573328971862793,
+              "best_logit": 2.2693216800689697,
               "accepted": true
             }
           },
@@ -357,7 +357,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.11186146736145,
+              "best_logit": 2.1068172454833984,
               "accepted": true
             }
           }
@@ -407,7 +407,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.104703664779663,
+              "best_logit": 2.539449691772461,
               "accepted": true
             }
           },
@@ -444,7 +444,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.8407247066497803,
+              "best_logit": 2.6279382705688477,
               "accepted": true
             }
           }
@@ -494,7 +494,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 7.7839860916137695,
+              "best_logit": 8.058244705200195,
               "accepted": true
             }
           },
@@ -531,7 +531,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 7.7839860916137695,
+              "best_logit": 8.058244705200195,
               "accepted": true
             }
           }
@@ -581,7 +581,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -8.014322280883789,
+              "best_logit": -8.971537590026855,
               "accepted": false
             }
           },
@@ -618,7 +618,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -7.729508876800537,
+              "best_logit": -8.949708938598633,
               "accepted": false
             }
           }
@@ -667,7 +667,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 6.517144680023193,
+              "best_logit": 7.912787914276123,
               "accepted": true
             }
           },
@@ -704,7 +704,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 6.5698089599609375,
+              "best_logit": 7.896386623382568,
               "accepted": true
             }
           }
@@ -753,7 +753,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -2.731342315673828,
+              "best_logit": -2.980544090270996,
               "accepted": false
             }
           },
@@ -790,7 +790,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -2.731342315673828,
+              "best_logit": -2.980544090270996,
               "accepted": false
             }
           }
@@ -841,7 +841,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.3952107429504395,
+              "best_logit": 4.361599922180176,
               "accepted": true
             }
           },
@@ -870,15 +870,15 @@
               "crossEncoder": {
                 "answered": true,
                 "evidenceMatched": null,
-                "file": "epic_integration_issues.json",
-                "rank": 2,
-                "text": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
-                "citationId": "forums_epic_integration_issues.json_1"
+                "file": "ehr_integration_guide.md",
+                "rank": 4,
+                "text": "This comprehensive guide covers everything you need to know about integrating ContextRoute AI Assistant with your Electronic Health Record (EHR) system. We'll walk you through the process step-by-step, from initial setup to advanced configuration.",
+                "citationId": "blogs_ehr_integration_guide.md_3"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.4182939529418945,
+              "best_logit": 4.2989091873168945,
               "accepted": true
             }
           }
@@ -917,18 +917,18 @@
                 "citationId": "documentation_api_reference.md_4"
               },
               "crossEncoder": {
-                "answered": false,
+                "answered": true,
                 "evidenceMatched": null,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_4"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -3.5160064697265625,
-              "accepted": false
+              "best_logit": 0.7234572768211365,
+              "accepted": true
             }
           },
           "rrf": {
@@ -954,18 +954,18 @@
                 "citationId": "documentation_api_reference.md_4"
               },
               "crossEncoder": {
-                "answered": false,
+                "answered": true,
                 "evidenceMatched": null,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_4"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -3.5160064697265625,
-              "accepted": false
+              "best_logit": 0.7234572768211365,
+              "accepted": true
             }
           }
         }
@@ -1013,7 +1013,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 6.992763519287109,
+              "best_logit": 6.950479984283447,
               "accepted": true
             }
           },
@@ -1050,7 +1050,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 7.001786231994629,
+              "best_logit": 7.068003177642822,
               "accepted": true
             }
           }
@@ -1099,7 +1099,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.659497261047363,
+              "best_logit": 5.151168346405029,
               "accepted": true
             }
           },
@@ -1136,7 +1136,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.494084358215332,
+              "best_logit": 5.126895904541016,
               "accepted": true
             }
           }
@@ -1179,14 +1179,14 @@
                 "answered": true,
                 "evidenceMatched": null,
                 "file": "security_best_practices.md",
-                "rank": 2,
-                "text": "As healthcare organizations increasingly adopt AI-powered solutions like ContextRoute, ensuring robust security measures becomes paramount. This guide outlines essential security best practices for implementing and maintaining AI systems in healthcare environments.",
-                "citationId": "blogs_security_best_practices.md_3"
+                "rank": 3,
+                "text": "Implementing comprehensive security measures for healthcare AI systems requires a multi-layered approach covering technical, administrative, and physical safeguards. Regular assessment, monitoring, and improvement are essential for maintaining robust security posture.\n\nRemember that security is not a one-time implementation but an ongoing process that requires continuous attention and improvement.",
+                "citationId": "blogs_security_best_practices.md_85"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 7.46971321105957,
+              "best_logit": 9.591177940368652,
               "accepted": true
             }
           },
@@ -1216,14 +1216,14 @@
                 "answered": true,
                 "evidenceMatched": null,
                 "file": "security_best_practices.md",
-                "rank": 4,
-                "text": "As healthcare organizations increasingly adopt AI-powered solutions like ContextRoute, ensuring robust security measures becomes paramount. This guide outlines essential security best practices for implementing and maintaining AI systems in healthcare environments.",
-                "citationId": "blogs_security_best_practices.md_3"
+                "rank": 5,
+                "text": "Implementing comprehensive security measures for healthcare AI systems requires a multi-layered approach covering technical, administrative, and physical safeguards. Regular assessment, monitoring, and improvement are essential for maintaining robust security posture.\n\nRemember that security is not a one-time implementation but an ongoing process that requires continuous attention and improvement.",
+                "citationId": "blogs_security_best_practices.md_85"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 7.490737438201904,
+              "best_logit": 9.569903373718262,
               "accepted": true
             }
           }
@@ -1265,15 +1265,15 @@
               "crossEncoder": {
                 "answered": true,
                 "evidenceMatched": null,
-                "file": "ai_improvements_2024.md",
-                "rank": 4,
-                "text": "- **Epic Integration**: Improved sync reliability and speed\n- **Cerner Compatibility**: Enhanced Cerner Millennium integration\n- **API Performance**: 50% faster API response times\n- **Webhook Support**: Real-time notifications for integration events",
-                "citationId": "blogs_ai_improvements_2024.md_11"
+                "file": "ehr_integration_guide.md",
+                "rank": 2,
+                "text": "- **Epic MyChart**: Full integration with Epic's FHIR API\n- **Cerner Millennium**: Complete Cerner PowerChart integration\n- **Allscripts**: Professional EHR and Sunrise integration\n- **NextGen**: Ambulatory and inpatient EHR support",
+                "citationId": "blogs_ehr_integration_guide.md_6"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.4548487663269043,
+              "best_logit": 2.668217658996582,
               "accepted": true
             }
           },
@@ -1302,15 +1302,15 @@
               "crossEncoder": {
                 "answered": true,
                 "evidenceMatched": null,
-                "file": "ai_improvements_2024.md",
-                "rank": 5,
-                "text": "- **Epic Integration**: Improved sync reliability and speed\n- **Cerner Compatibility**: Enhanced Cerner Millennium integration\n- **API Performance**: 50% faster API response times\n- **Webhook Support**: Real-time notifications for integration events",
-                "citationId": "blogs_ai_improvements_2024.md_11"
+                "file": "ehr_integration_guide.md",
+                "rank": 3,
+                "text": "- **Epic MyChart**: Full integration with Epic's FHIR API\n- **Cerner Millennium**: Complete Cerner PowerChart integration\n- **Allscripts**: Professional EHR and Sunrise integration\n- **NextGen**: Ambulatory and inpatient EHR support",
+                "citationId": "blogs_ehr_integration_guide.md_6"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.4548487663269043,
+              "best_logit": 2.668217658996582,
               "accepted": true
             }
           }
@@ -1351,15 +1351,15 @@
               "crossEncoder": {
                 "answered": true,
                 "evidenceMatched": null,
-                "file": "security_best_practices.md",
-                "rank": 3,
-                "text": "@app.route('/api/patient-data', methods=['GET'])\n@require_auth\n@rate_limit(100, per=3600)  # 100 requests per hour\n@audit_log\ndef get_patient_data(patient_id):\n    # Validate input\n    if not validate_patient_id(patient_id):\n        return error_response(\"Invalid patient ID\")\n    \n    # Check permissions\n    if not has_permission(current_user, 'read', patient_id):\n        return",
-                "citationId": "blogs_security_best_practices.md_49"
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_12"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.6458635330200195,
+              "best_logit": 5.272736072540283,
               "accepted": true
             }
           },
@@ -1388,15 +1388,15 @@
               "crossEncoder": {
                 "answered": true,
                 "evidenceMatched": null,
-                "file": "security_best_practices.md",
-                "rank": 4,
-                "text": "@app.route('/api/patient-data', methods=['GET'])\n@require_auth\n@rate_limit(100, per=3600)  # 100 requests per hour\n@audit_log\ndef get_patient_data(patient_id):\n    # Validate input\n    if not validate_patient_id(patient_id):\n        return error_response(\"Invalid patient ID\")\n    \n    # Check permissions\n    if not has_permission(current_user, 'read', patient_id):\n        return",
-                "citationId": "blogs_security_best_practices.md_48"
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_12"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.0631370544433594,
+              "best_logit": 5.399403095245361,
               "accepted": true
             }
           }
@@ -1445,7 +1445,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 5.014804840087891,
+              "best_logit": 4.357607841491699,
               "accepted": true
             }
           },
@@ -1482,7 +1482,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 5.014804840087891,
+              "best_logit": 4.357607841491699,
               "accepted": true
             }
           }
@@ -1534,7 +1534,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.916457176208496,
+              "best_logit": 3.6071524620056152,
               "accepted": true
             }
           },
@@ -1571,7 +1571,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.873612403869629,
+              "best_logit": 3.785856008529663,
               "accepted": true
             }
           }
@@ -1623,7 +1623,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 1.873319149017334,
+              "best_logit": 5.4541730880737305,
               "accepted": true
             }
           },
@@ -1660,7 +1660,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 1.9928977489471436,
+              "best_logit": 5.35222053527832,
               "accepted": true
             }
           }
@@ -1711,7 +1711,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 1.6362409591674805,
+              "best_logit": 4.372496128082275,
               "accepted": true
             }
           },
@@ -1748,7 +1748,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 1.7605533599853516,
+              "best_logit": 4.239103317260742,
               "accepted": true
             }
           }
@@ -1800,7 +1800,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 0.18154510855674744,
+              "best_logit": 0.40225154161453247,
               "accepted": true
             }
           },
@@ -1837,7 +1837,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 0.18154510855674744,
+              "best_logit": 0.40225154161453247,
               "accepted": true
             }
           }
@@ -1887,7 +1887,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -5.598680019378662,
+              "best_logit": -5.4500908851623535,
               "accepted": false
             }
           },
@@ -1924,7 +1924,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -5.621901988983154,
+              "best_logit": -5.346147060394287,
               "accepted": false
             }
           }
@@ -1964,18 +1964,18 @@
                 "citationId": "documentation_hipaa_compliance.md_20"
               },
               "crossEncoder": {
-                "answered": false,
-                "evidenceMatched": false,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+                "citationId": "documentation_hipaa_compliance.md_20"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -0.06060689315199852,
-              "accepted": false
+              "best_logit": 1.8726592063903809,
+              "accepted": true
             }
           },
           "rrf": {
@@ -2001,18 +2001,18 @@
                 "citationId": "documentation_hipaa_compliance.md_20"
               },
               "crossEncoder": {
-                "answered": false,
-                "evidenceMatched": false,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+                "citationId": "documentation_hipaa_compliance.md_20"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -0.06060689315199852,
-              "accepted": false
+              "best_logit": 1.8726592063903809,
+              "accepted": true
             }
           }
         }
@@ -2052,18 +2052,18 @@
                 "citationId": "blogs_ehr_integration_guide.md_26"
               },
               "crossEncoder": {
-                "answered": false,
-                "evidenceMatched": false,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 2,
+                "text": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+                "citationId": "blogs_ehr_integration_guide.md_25"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -1.5597469806671143,
-              "accepted": false
+              "best_logit": 2.9668917655944824,
+              "accepted": true
             }
           },
           "rrf": {
@@ -2089,18 +2089,18 @@
                 "citationId": "blogs_ehr_integration_guide.md_26"
               },
               "crossEncoder": {
-                "answered": false,
-                "evidenceMatched": false,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 4,
+                "text": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+                "citationId": "blogs_ehr_integration_guide.md_25"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -1.339593529701233,
-              "accepted": false
+              "best_logit": 2.953324794769287,
+              "accepted": true
             }
           }
         }
@@ -2149,7 +2149,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.43206524848938,
+              "best_logit": 5.549205780029297,
               "accepted": true
             }
           },
@@ -2186,7 +2186,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.5040388107299805,
+              "best_logit": 5.581259727478027,
               "accepted": true
             }
           }
@@ -2236,7 +2236,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -9.080751419067383,
+              "best_logit": -8.869048118591309,
               "accepted": false
             }
           },
@@ -2273,7 +2273,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -9.080751419067383,
+              "best_logit": -8.869048118591309,
               "accepted": false
             }
           }
@@ -2323,7 +2323,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.3697614669799805,
+              "best_logit": 3.2478699684143066,
               "accepted": true
             }
           },
@@ -2360,7 +2360,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.3697614669799805,
+              "best_logit": 3.2478699684143066,
               "accepted": true
             }
           }
@@ -2410,7 +2410,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -2.4128549098968506,
+              "best_logit": -0.8668531775474548,
               "accepted": false
             }
           },
@@ -2447,7 +2447,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -2.152226209640503,
+              "best_logit": -0.7528472542762756,
               "accepted": false
             }
           }
@@ -2498,7 +2498,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.774201393127441,
+              "best_logit": 4.224448204040527,
               "accepted": true
             }
           },
@@ -2535,7 +2535,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 4.777542591094971,
+              "best_logit": 4.267082691192627,
               "accepted": true
             }
           }
@@ -2585,7 +2585,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.683128833770752,
+              "best_logit": 2.793572187423706,
               "accepted": true
             }
           },
@@ -2622,7 +2622,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 2.736574649810791,
+              "best_logit": 2.9278435707092285,
               "accepted": true
             }
           }
@@ -2672,7 +2672,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.2172513008117676,
+              "best_logit": 2.210312843322754,
               "accepted": true
             }
           },
@@ -2709,7 +2709,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 3.0029451847076416,
+              "best_logit": 1.8207125663757324,
               "accepted": true
             }
           }
@@ -2759,7 +2759,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 8.372832298278809,
+              "best_logit": 8.559508323669434,
               "accepted": true
             }
           },
@@ -2796,7 +2796,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 8.372832298278809,
+              "best_logit": 8.559508323669434,
               "accepted": true
             }
           }
@@ -2846,7 +2846,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 5.250494003295898,
+              "best_logit": 5.743531227111816,
               "accepted": true
             }
           },
@@ -2883,7 +2883,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": 5.186985969543457,
+              "best_logit": 5.587951183319092,
               "accepted": true
             }
           }
@@ -2924,18 +2924,18 @@
                 "citationId": "forums_voice_recognition_accuracy.json_4"
               },
               "crossEncoder": {
-                "answered": false,
-                "evidenceMatched": false,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+                "citationId": "forums_voice_recognition_accuracy.json_4"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -0.262454628944397,
-              "accepted": false
+              "best_logit": 0.19285127520561218,
+              "accepted": true
             }
           },
           "rrf": {
@@ -2961,18 +2961,18 @@
                 "citationId": "forums_voice_recognition_accuracy.json_4"
               },
               "crossEncoder": {
-                "answered": false,
-                "evidenceMatched": false,
-                "file": null,
-                "rank": null,
-                "text": null,
-                "citationId": null
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+                "citationId": "forums_voice_recognition_accuracy.json_4"
               }
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -0.22612811625003815,
-              "accepted": false
+              "best_logit": 0.18969514966011047,
+              "accepted": true
             }
           }
         }
@@ -3021,7 +3021,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -6.104794502258301,
+              "best_logit": -3.5459909439086914,
               "accepted": false
             }
           },
@@ -3058,7 +3058,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -6.119423866271973,
+              "best_logit": -3.3579063415527344,
               "accepted": false
             }
           }
@@ -3104,7 +3104,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -10.141999244689941,
+              "best_logit": -7.306279182434082,
               "accepted": false
             }
           },
@@ -3141,7 +3141,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -10.159782409667969,
+              "best_logit": -7.273795127868652,
               "accepted": false
             }
           }
@@ -3187,7 +3187,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -5.997960567474365,
+              "best_logit": -6.451935291290283,
               "accepted": false
             }
           },
@@ -3224,7 +3224,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -6.186188220977783,
+              "best_logit": -6.432765483856201,
               "accepted": false
             }
           }
@@ -3270,7 +3270,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -2.0044143199920654,
+              "best_logit": -2.5877630710601807,
               "accepted": false
             }
           },
@@ -3307,7 +3307,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -2.3033249378204346,
+              "best_logit": -2.7470052242279053,
               "accepted": false
             }
           }
@@ -3353,7 +3353,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -5.934072017669678,
+              "best_logit": -6.8292951583862305,
               "accepted": false
             }
           },
@@ -3390,7 +3390,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -6.263322353363037,
+              "best_logit": -6.917122840881348,
               "accepted": false
             }
           }
@@ -3507,7 +3507,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -11.181777954101562,
+              "best_logit": -11.26458740234375,
               "accepted": false
             }
           },
@@ -3544,7 +3544,7 @@
             },
             "answerGate": {
               "threshold": 0.0,
-              "best_logit": -11.315051078796387,
+              "best_logit": -11.338702201843262,
               "accepted": false
             }
           }

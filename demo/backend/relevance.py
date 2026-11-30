@@ -34,7 +34,8 @@ def select_answer(query: str, results: list[dict]) -> tuple[dict | None, dict]:
         answer = extract_answer([result])
         if answer is not None:
             candidates.append({**answer, "rank": rank})
-            pairs.append((query, result["text"]))
+            source_title = Path(result["file"]).stem.replace("_", " ")
+            pairs.append((query, source_title + "\n" + result["text"]))
 
     best_logit = None
     selected = None

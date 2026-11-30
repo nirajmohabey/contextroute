@@ -8,17 +8,17 @@ ContextRoute searches 257 passages from nine fictional support files. The websit
 
 ### Evidence and answers
 
-The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question and candidate passage together. It selects a verbatim excerpt when the strongest candidate clears a fixed relevance threshold (raw logit ≥ 0). The excerpt links to its passage. Otherwise, the service withholds the answer and lets visitors inspect any related passages. The native project also supports optional completion-model generation and cross-encoder reranking.
+The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question alongside the source title and candidate passage. It selects a verbatim excerpt when the strongest candidate clears a fixed relevance threshold (raw logit ≥ 0). The excerpt links to its passage. Otherwise, the service withholds the answer and lets visitors inspect any related passages. The native project also supports optional completion-model generation and cross-encoder reranking.
 
 | Frozen evaluation | Weighted | RRF |
 | --- | ---: | ---: |
 | Expected source in top five, original 16 | 16/16 | 16/16 |
 | Expected evidence in top five, 18 new answerable questions | 17/18 | 17/18 |
 | Evidence MRR, new answerable questions | 0.9074 | 0.8426 |
-| Evidence-matching quoted answers, new answerable questions | 11/18 | 11/18 |
+| Evidence-matching quoted answers, new answerable questions | 14/18 | 14/18 |
 | Answers withheld on eight unsupported questions | 8/8 | 8/8 |
 
-Weighted fusion remains the default because it ranked the expected evidence earlier on the new questions. The answer selector withheld seven answerable cases as well. Without it, weighted retrieval displayed an answer on all 18 positives, including 16 that contained the labeled evidence, and on five of eight unsupported questions. These are results on a small synthetic corpus. The [versioned report](demo/public/retrieval-benchmark.json) contains both strategies' per-question outcomes and the [challenge labels](evaluation/passage_challenge.v1.json).
+Weighted fusion remains the default because it ranked the expected evidence earlier on the new questions. The answer selector withheld four answerable cases as well. Without it, weighted retrieval displayed an answer on all 18 positives, including 16 that contained the labeled evidence, and on five of eight unsupported questions. These are results on a small synthetic corpus. The [versioned report](demo/public/retrieval-benchmark.json) contains both strategies' per-question outcomes and the [challenge labels](evaluation/passage_challenge.v1.json).
 
 ### Running and integrating
 

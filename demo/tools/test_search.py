@@ -81,13 +81,18 @@ class SearchTests(unittest.TestCase):
                     self.assertAlmostEqual(row["fusion_score"], raw * 61 / 2)
 
     def test_answer_selection_keeps_original_citation_rank(self):
-        data = search("What are the rate limits on the API?")
-        self.assertTrue(data["answer_gate"]["accepted"])
-        self.assertGreaterEqual(data["answer_gate"]["best_logit"], data["answer_gate"]["threshold"])
-        answer = data["answer"]
-        evidence = data["results"][answer["rank"] - 1]
-        self.assertEqual(answer["citation_id"], evidence["chunk_id"])
-        self.assertIn(answer["text"], evidence["text"])
+        for strategy in ["weighted", "rrf"]:
+            with self.subTest(strategy=strategy):
+                data = search("Rate limits on the API", strategy)
+                self.assertTrue(data["answer_gate"]["accepted"])
+                self.assertGreaterEqual(data["answer_gate"]["best_logit"], data["answer_gate"]["threshold"])
+                answer = data["answer"]
+                evidence = data["results"][answer["rank"] - 1]
+                self.assertEqual(answer["citation_id"], evidence["chunk_id"])
+                self.assertIn(answer["text"], evidence["text"])
+                self.assertEqual(answer["file"], "api_reference.md")
+                for quota in ["100 requests/hour", "1,000 requests/hour", "10,000 requests/hour"]:
+                    self.assertIn(quota, answer["text"])
         empty = search("zzqxzzqx")
         self.assertIsNone(empty["answer"])
         self.assertEqual(empty["answer_gate"], {"threshold": 0.0, "best_logit": None, "accepted": False})
