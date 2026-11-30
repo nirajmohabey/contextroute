@@ -256,6 +256,7 @@ function answerComparison(report) {
   }
   table.prepend(caption);
   const body = table.createTBody();
+  const tradeoff = el('p', 'ref-conclusion');
   function update() {
     body.replaceChildren();
     const challenge = report.strategies[picker.value].challenge;
@@ -274,10 +275,13 @@ function answerComparison(report) {
         row.append(el('td', '', challenge.answerSelection[policy][key] + ' / ' + total));
       }
     }
+    const gate = challenge.answerSelection.crossEncoder;
+    tradeoff.textContent = 'The gate withheld answers on ' + gate.negativesAbstained + ' of ' + challenge.negativeCount
+      + ' unsupported questions and ' + (challenge.positiveCount - gate.positivesAnswered) + ' of ' + challenge.positiveCount + ' supported questions.';
   }
   picker.addEventListener('change', update);
   update();
-  section.append(controls, table, el('p', 'ref-description', 'Withholding a quote can prevent an unsupported answer or leave a supported question unanswered. The evidence check measures whether the quoted text contains all labelled fragments from an expected file.'));
+  section.append(controls, table, tradeoff, el('p', 'ref-description', 'The evidence check measures whether the quoted text contains all labelled fragments from an expected file.'));
   return section;
 }
 
