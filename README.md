@@ -4,9 +4,29 @@
 
 [Open the live retrieval playground](https://contextroute.vercel.app/) · [Browse the corpus](https://contextroute.vercel.app/#corpus) · [Explore the evaluation](https://contextroute.vercel.app/#evaluation)
 
-The public demo accepts free-text questions and shows the five highest-ranked passages when it finds a relevant match. Each passage links to its source and shows its dense, BM25 and intent-boost scores. The Vercel function uses a bundled quantized MiniLM query encoder and 257 precomputed corpus embeddings. It runs without an external model API or visitor credentials. The optional completion model and cross-encoder reranking are available in the full Python project.
+ContextRoute searches 257 passages from nine fictional support files. The website, native API and CLI support weighted hybrid retrieval and reciprocal rank fusion (RRF). Both combine MiniLM and BM25 with intent-based source boosts. Each hosted result exposes a passage ID, signal ranks and score breakdown. The public service runs both models locally within its Vercel functions, without an external model API or visitor credentials.
 
-To run the website locally, use `vercel dev` from `demo/` with Python 3.12. The Vercel project uses `demo/` as its root directory. To run the hosted engine's checks independently, install `demo/requirements.txt` in a Python 3.12 environment and run `python demo/tools/test_search.py` from the repository root.
+### Evidence and answers
+
+The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question and candidate passage together. It selects a verbatim excerpt when the strongest candidate clears a fixed relevance threshold (raw logit ≥ 0). The excerpt links to its passage. Otherwise, the service withholds the answer and lets visitors inspect any related passages. The native project also supports optional completion-model generation and cross-encoder reranking.
+
+| Frozen evaluation | Weighted | RRF |
+| --- | ---: | ---: |
+| Expected source in top five, original 16 | 16/16 | 16/16 |
+| Expected evidence in top five, 18 new answerable questions | 17/18 | 17/18 |
+| Evidence MRR, new answerable questions | 0.9074 | 0.8426 |
+| Evidence-matching quoted answers, new answerable questions | 11/18 | 11/18 |
+| Answers withheld on eight unsupported questions | 8/8 | 8/8 |
+
+Weighted fusion remains the default because it ranked the expected evidence earlier on the new questions. The answer selector withheld seven answerable cases as well. Without it, weighted retrieval displayed an answer on all 18 positives, including 16 that contained the labeled evidence, and on five of eight unsupported questions. These are results on a small synthetic corpus. The [versioned report](demo/public/retrieval-benchmark.json) contains both strategies' per-question outcomes and the [challenge labels](evaluation/passage_challenge.v1.json).
+
+### Running and integrating
+
+- **Website.** Use `vercel dev` from `demo/` with Python 3.12. Vercel uses `demo/` as the project root.
+- **Hosted API.** Send `{"query":"Rate limits on the API","strategy":"rrf"}` to `POST /api/query`. The optional strategy defaults to `weighted`. A nullable `answer` contains the exact excerpt and citation ID.
+- **MCP.** Connect a Streamable HTTP client to `https://contextroute.vercel.app/api/mcp`. Call `search_support` and pass a returned `chunk_id` to `get_passage`. Both operations are read-only.
+- **Native engine.** Run `python app.py --strategy rrf` or send the same strategy field to the native `POST /query` endpoint.
+- **Verification.** Install `demo/requirements.txt` in a Python 3.12 environment. From the repository root run `python demo/tools/test_search.py`, `python demo/tools/test_agent_access.py` and `python -m evaluation.benchmark_demo`. Pass the live MCP URL to the agent-access test to check a deployment.
 
 ## What this system demonstrates
 

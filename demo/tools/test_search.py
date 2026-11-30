@@ -12,7 +12,7 @@ DEMO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DEMO))
 
 from api.query import handler  # noqa: E402
-from backend.search import ASSETS, load_index, search, validate_query  # noqa: E402
+from backend.search import ASSETS, get_passage, load_index, search, validate_query  # noqa: E402
 
 
 class SearchTests(unittest.TestCase):
@@ -20,6 +20,8 @@ class SearchTests(unittest.TestCase):
         expected = {
             "encoder.onnx": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
             "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+            "relevance.onnx": "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9",
+            "relevance-tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
         }
         for filename, digest in expected.items():
             self.assertEqual(hashlib.sha256((ASSETS / filename).read_bytes()).hexdigest(), digest)
@@ -53,6 +55,43 @@ class SearchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_query(payload)
 
+    def test_rank_strategies_and_citations(self):
+        index, *_ = load_index()
+        ids = [chunk["chunk_id"] for chunk in index["chunks"]]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertIsNone(get_passage("unknown-passage"))
+        query = "Where do I find the current transcription endpoints?"
+        default = search(query)
+        self.assertEqual(default["strategy"], "weighted")
+        self.assertEqual(default["results"], search(query, "weighted")["results"])
+        for strategy in ["weighted", "rrf"]:
+            response = search(query, strategy)
+            self.assertEqual(response["strategy"], strategy)
+            self.assertTrue(response["results"])
+            for row in response["results"]:
+                cited = get_passage(row["chunk_id"])
+                self.assertEqual(cited["text"], row["text"])
+                self.assertGreaterEqual(row["dense_rank"], 1)
+                self.assertAlmostEqual(row["score"], row["fusion_score"] + row["boost"])
+                if strategy == "rrf":
+                    raw = 1 / (60 + row["dense_rank"])
+                    if row["lexical_rank"] is not None:
+                        raw += 1 / (60 + row["lexical_rank"])
+                    self.assertAlmostEqual(row["rrf_raw"], raw)
+                    self.assertAlmostEqual(row["fusion_score"], raw * 61 / 2)
+
+    def test_answer_selection_keeps_original_citation_rank(self):
+        data = search("What are the rate limits on the API?")
+        self.assertTrue(data["answer_gate"]["accepted"])
+        self.assertGreaterEqual(data["answer_gate"]["best_logit"], data["answer_gate"]["threshold"])
+        answer = data["answer"]
+        evidence = data["results"][answer["rank"] - 1]
+        self.assertEqual(answer["citation_id"], evidence["chunk_id"])
+        self.assertIn(answer["text"], evidence["text"])
+        empty = search("zzqxzzqx")
+        self.assertIsNone(empty["answer"])
+        self.assertEqual(empty["answer_gate"], {"threshold": 0.0, "best_logit": None, "accepted": False})
+
     def test_http(self):
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -60,6 +99,8 @@ class SearchTests(unittest.TestCase):
         try:
             for method, ctype, body, expected in [
                 ("POST", "application/json", '{"query":"Epic is not syncing"}', 200),
+                ("POST", "application/json", '{"query":"Epic is not syncing","strategy":"rrf"}', 200),
+                ("POST", "application/json", '{"query":"Epic is not syncing","strategy":"other"}', 400),
                 ("GET", "application/json", "", 405),
                 ("POST", "text/plain", "text", 415),
                 ("POST", "application/json", "{", 400),

@@ -3,7 +3,7 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
-    "api/query.py": {
+    "api/*.py": {
       "includeFiles": "backend/**",
       "maxDuration": 30
     }

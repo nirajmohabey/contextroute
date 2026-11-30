@@ -2,6 +2,7 @@
 import json
 from http.server import BaseHTTPRequestHandler
 
+from backend.fusion import validate_strategy
 from backend.search import search, validate_query
 
 
@@ -36,7 +37,8 @@ class handler(BaseHTTPRequestHandler):
             return
         try:
             query = validate_query(payload)
+            strategy = validate_strategy(payload.get("strategy", "weighted"))
         except ValueError as exc:
             self.send_json(400, {"error": str(exc)})
             return
-        self.send_json(200, search(query))
+        self.send_json(200, search(query, strategy))

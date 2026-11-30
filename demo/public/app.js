@@ -10,6 +10,7 @@ const prettyFileNames = {
   'epic_integration_issues.json':'Epic integration issues', 'voice_recognition_accuracy.json':'Voice recognition accuracy'
 };
 const dots = {documentation:'doc',forums:'forum',blogs:'blog'};
+const strategies = {weighted:'Weighted hybrid', rrf:'Reciprocal rank fusion'};
 function el(tag, className, content) {
   const node = document.createElement(tag);
   if(className) node.className = className;
@@ -41,8 +42,9 @@ function excerpt(text) {
   return quote;
 }
 
-function passage(item,index) {
+function passage(item,index,strategy) {
   const details = el('details','passage');
+  details.id = 'passage-' + (index + 1);
   details.open = index === 0;
   const summary = el('summary');
   const plus = el('span','expand','+');
@@ -52,8 +54,16 @@ function passage(item,index) {
   const body = el('div','detail-body');
   body.append(excerpt(item.text));
   const scores = el('div','score-list');
-  const components = [['Dense',item.dense],['BM25',item.bm25],['Intent boost',item.boost]];
-  for(const [key,value] of components) if(value != null) scores.append(el('span','',key+' '+number(value)));
+  const ranks = el('p','component-ranks','Dense rank ' + (item.dense_rank ?? '—') + ' · Lexical rank ' + (item.lexical_rank ?? 'no match'));
+  body.append(ranks);
+  if(strategy === 'rrf') {
+    if(Number.isFinite(item.rrf_raw)) scores.append(el('span','','Raw RRF ' + item.rrf_raw.toFixed(5)));
+    scores.append(el('span','','Scaled fusion ' + number(item.fusion_score)));
+  } else {
+    scores.append(el('span','','Dense ' + number(item.dense)),el('span','','BM25 ' + number(item.bm25)),
+      el('span','','Weighted blend ' + number(item.fusion_score)));
+  }
+  scores.append(el('span','','Intent boost ' + number(item.boost)));
   body.append(scores);
   if(Object.hasOwn(names,item.type) && Object.hasOwn(prettyFileNames,item.file)){
     const link = el('a','source-file','Read '+item.file+' on GitHub');
@@ -63,6 +73,33 @@ function passage(item,index) {
   details.append(summary,body);
   return details;
 }
+
+function showAnswer(data, passages) {
+  const content = $('answer-body');
+  const answer = data.answer;
+  const index = answer?.citation_id ? data.results.findIndex(hit =>
+    hit.chunk_id === answer.citation_id && hit.file === answer.file && hit.type === answer.type) : -1;
+  content.replaceChildren();
+  if(index < 0 || !answer.text?.trim()) {
+    const message = data.results.length
+      ? 'The cross-encoder found insufficient support to quote an answer from the retrieved passages.'
+      : 'No supporting passage was found in the source corpus.';
+    content.append(el('p','answer-abstain',message));
+  } else {
+    const evidence = passages[index];
+    const citation = el('button','answer-citation','View passage ' + (index + 1) + ' · ' + (prettyFileNames[answer.file] || answer.file));
+    citation.type = 'button';
+    citation.setAttribute('aria-controls',evidence.id);
+    citation.addEventListener('click',() => {
+      evidence.open = true;
+      evidence.querySelector('summary').focus({preventScroll:true});
+      evidence.scrollIntoView({block:'nearest'});
+    });
+    content.append(el('p','quote-label','Source quotation selected by the cross-encoder'),excerpt(answer.text),citation);
+  }
+  $('answer').hidden = false;
+}
+
 function showResults(query,data) {
   const body=$('result-body');
   const trace=el('div','trace');
@@ -70,16 +107,22 @@ function showResults(query,data) {
   const route = el('p','','Intent ');
   route.append(el('strong','',data.intent.toLowerCase()));
   const mode = el('p','','Retrieval ');
-  mode.append(el('strong','',data.mode==='hybrid'?'MiniLM + BM25':'BM25'));
+  const strategy = data.strategy || 'weighted';
+  mode.append(el('strong','',strategies[strategy]));
   trace.append(route,mode);
   const duration = el('p','','Search time ');
   duration.append(el('strong','',Math.round(data.elapsed_ms)+' ms'));
   trace.append(duration);
   body.replaceChildren(trace);
+  const passages = data.results.map((item,index) => passage(item,index,strategy));
+  showAnswer(data,passages);
   $('result-meta').textContent = data.results.length+' passages';
   if(data.results.length) {
-    body.append(...data.results.map(passage));
-    body.append(el('p','score-note','Ranking uses 65% dense similarity and 35% BM25 keyword relevance, then adds a source boost based on the question’s intent.'));
+    body.append(...passages);
+    const explanation = strategy === 'rrf'
+      ? 'Reciprocal rank fusion adds 1 / (60 + rank) from dense retrieval and from BM25 when a keyword matches. The sum is scaled by 30.5 before adding the intent boost.'
+      : 'Weighted hybrid combines 65% dense similarity with 35% BM25 keyword relevance, then adds a source boost based on the question’s intent.';
+    body.append(el('p','score-note',explanation));
   } else {
     body.append(el('p','result-empty','No relevant passages found. Try a question about the API, Epic integration, or voice recognition.'));
   }
@@ -89,6 +132,7 @@ let pending;
 async function search() {
   const input=$('question');
   const query=input.value.trim();
+  const strategy=$('strategy').value;
   if(!query || !/[\p{L}\p{N}]/u.test(query)) {
     input.setCustomValidity('Enter a question containing a letter or number.');
     input.reportValidity(); return;
@@ -100,21 +144,25 @@ async function search() {
   let timedOut=false;
   const timer=setTimeout(()=>{timedOut=true;request.abort();},55000);
   run.disabled=true; run.lastElementChild.textContent='Searching…'; $('error').hidden=true;
+  $('answer').hidden=true;
+  $('result-meta').textContent='';
+  $('result-body').replaceChildren(el('p','result-empty','Searching the source corpus…'));
   $('results').setAttribute('aria-busy','true'); $('status').textContent='Searching the corpus.';
   try {
-    const res=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),signal:request.signal});
+    const res=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,strategy}),signal:request.signal});
     if(!res.ok) throw new Error('Search returned '+res.status);
     const data=await res.json();
     if(pending!==request) return;
     showResults(query,data);
     if(!$('playground').hidden) {
-      $('result-title').focus({preventScroll:true});
-      $('results').scrollIntoView({block:'nearest'});
+      $('answer-title').focus({preventScroll:true});
+      $('answer').scrollIntoView({block:'nearest'});
     }
   } catch(e) {
     if(pending!==request || (e.name==='AbortError' && !timedOut)) return;
     $('error').hidden=false;
     $('error').textContent=timedOut?'The search took longer than expected. Run the query again.':'Search is temporarily unavailable. Run the query again to retry.';
+    $('result-body').replaceChildren(el('p','result-empty','No results to display for this request.'));
     $('status').textContent='Search failed.';
   } finally {
     clearTimeout(timer);

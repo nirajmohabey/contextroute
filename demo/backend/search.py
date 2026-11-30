@@ -9,7 +9,9 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 from .bm25 import BM25Index
+from .fusion import fuse, validate_strategy
 from .intent import classify_query_intent
+from .relevance import select_answer
 
 ASSETS = Path(__file__).with_name("assets")
 LIMIT = 5
@@ -30,13 +32,14 @@ def validate_query(payload: object) -> str:
     return query
 
 
-def normalized(values: np.ndarray) -> np.ndarray:
-    return (values - values.min()) / (values.max() - values.min() + 1e-12)
+@lru_cache(maxsize=1)
+def load_corpus() -> dict:
+    return json.loads((ASSETS / "index.json").read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
 def load_index():
-    index = json.loads((ASSETS / "index.json").read_text(encoding="utf-8"))
+    index = load_corpus()
     vectors = np.load(ASSETS / "vectors.npy", allow_pickle=False)
     if vectors.shape != (len(index["chunks"]), 384) or not len(vectors):
         raise RuntimeError("Corpus and vector index do not agree.")
@@ -71,7 +74,16 @@ def passage(chunks: list[dict], pos: int) -> str:
     return text
 
 
-def search(query: str) -> dict:
+def get_passage(chunk_id: str) -> dict | None:
+    chunks = load_corpus()["chunks"]
+    for pos, chunk in enumerate(chunks):
+        if chunk["chunk_id"] == chunk_id:
+            return {**chunk, "text": passage(chunks, pos)}
+    return None
+
+
+def search(query: str, strategy: str = "weighted") -> dict:
+    validate_strategy(strategy)
     started = perf_counter()
     index, vectors, bm25, tokenizer, model = load_index()
     intent = classify_query_intent(query)
@@ -87,24 +99,27 @@ def search(query: str) -> dict:
     embedding /= np.linalg.norm(embedding) + 1e-12
     cosine = (vectors @ embedding).astype(np.float64)
     lexical = np.asarray(bm25.scores(query), dtype=np.float64)
-    dense, lexical_norm = normalized(cosine), normalized(lexical)
-    base = index["dense_weight"] * dense + index["bm25_weight"] * lexical_norm
-    candidates = np.argsort(-base)[:LIMIT * index["pool_multiplier"]]
     chunks = index["chunks"]
     results = []
     # Normalization always produces a top result. Suppress weak, unsupported matches.
     max_cosine = cosine.max()
     if max_cosine >= 0.30 or (max_cosine >= 0.20 and lexical.max() >= 5.0):
-        for pos in candidates:
+        candidates = fuse(
+            cosine, lexical, LIMIT * index["pool_multiplier"], index["dense_weight"], index["bm25_weight"], strategy,
+        )
+        for candidate in candidates:
+            pos = candidate.pop("index")
             chunk = chunks[pos]
             boost = index["boosts"][intent][chunk["type"]]
             results.append({
-                "file": chunk["file"], "type": chunk["type"], "text": passage(chunks, pos),
-                "score": float(base[pos] + boost), "dense": float(dense[pos]),
-                "bm25": float(lexical_norm[pos]), "boost": boost, "cosine": float(cosine[pos]),
+                **chunk, **candidate, "text": passage(chunks, pos),
+                "score": candidate["fusion_score"] + boost, "boost": boost, "cosine": float(cosine[pos]),
             })
         results.sort(key=lambda item: item["score"], reverse=True)
+    results = results[:LIMIT]
+    answer, gate = select_answer(query, results)
     return {
-        "intent": intent, "mode": "hybrid", "results": results[:LIMIT],
+        "intent": intent, "mode": "hybrid", "strategy": strategy, "results": results,
+        "answer": answer, "answer_gate": gate,
         "elapsed_ms": round((perf_counter() - started) * 1000, 1),
     }

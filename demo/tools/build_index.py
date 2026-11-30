@@ -35,7 +35,10 @@ def main() -> None:
         for document in loader.load_documents(DATA_DIR / source, extension):
             filename = Path(document.metadata["file_path"]).name
             for chunk in chunker.chunk_document(document):
-                chunks.append({"file": filename, "type": source, "text": chunk.content})
+                chunks.append({
+                    "chunk_id": f"{source}_{filename}_{chunk.chunk_index}", "file": filename,
+                    "type": source, "text": chunk.content,
+                })
 
     if not chunks:
         raise ValueError("The corpus is empty")
@@ -54,7 +57,8 @@ def main() -> None:
         "# Generated from config.py by demo/tools/build_index.py.\n"
         + inspect.getsource(classify_query_intent), encoding="utf-8",
     )
-    shutil.copyfile(ROOT / "src" / "retrieval" / "bm25.py", DEMO / "backend" / "bm25.py")
+    for module in ["bm25.py", "fusion.py"]:
+        shutil.copyfile(ROOT / "src" / "retrieval" / module, DEMO / "backend" / module)
     print(f"Exported {len(chunks)} passages and {vectors.shape[1]}-dimensional vectors.")
 
 

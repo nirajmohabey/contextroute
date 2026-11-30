@@ -132,7 +132,7 @@ class ContextRouteRAG:
         contextroute_logger.logger.info(f"Indexed {total_chunks} chunks in vector store")
 
     def query(
-        self, question: str, user_id: str = "anonymous", verbose: bool = True
+        self, question: str, user_id: str = "anonymous", verbose: bool = True, strategy: str = "weighted"
     ) -> Dict[str, Any]:
         start_time = time.time()
 
@@ -153,6 +153,7 @@ class ContextRouteRAG:
                 question,
                 top_k=RETRIEVAL_CONFIG["top_k"],
                 use_reranking=None,
+                strategy=strategy,
             )
 
             if not retrieved_docs:
@@ -168,6 +169,7 @@ class ContextRouteRAG:
                     "processing_time": elapsed,
                     "total_documents": self.total_documents,
                     "query_intent": query_intent,
+                    "strategy": strategy,
                 }
 
             if verbose:
@@ -215,6 +217,7 @@ class ContextRouteRAG:
                 "total_documents": self.total_documents,
                 "query_intent": query_intent,
                 "structured_response": response_data.get("structured_response"),
+                "strategy": strategy,
             }
         except Exception as e:
             processing_time = time.time() - start_time

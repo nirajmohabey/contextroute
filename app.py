@@ -2,6 +2,7 @@
 """
 ContextRoute — CLI entry for the retrieval engine (retrieve, optional rerank, generate).
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -12,9 +13,13 @@ if str(ROOT) not in sys.path:
 
 from config import RETRIEVAL_CONFIG
 from src.pipeline import ContextRouteRAG
+from src.retrieval.fusion import STRATEGIES
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run ContextRoute retrieval examples.")
+    parser.add_argument("--strategy", choices=STRATEGIES, default="weighted")
+    args = parser.parse_args()
     print("ContextRoute")
     print("=" * 60)
     if not (ROOT / "data").exists():
@@ -48,10 +53,10 @@ def main() -> None:
         print(f"\n[{i}] {q}")
         print("-" * 50)
         t0 = time.time()
-        out = rag.query(q)
+        out = rag.query(q, strategy=args.strategy)
         elapsed = time.time() - t0
         intent = out.get("query_intent", "?")
-        print(f"Intent: {intent} | pipeline_time: {elapsed:.2f}s")
+        print(f"Intent: {intent} | fusion: {args.strategy} | pipeline_time: {elapsed:.2f}s")
         ans = out.get("response", "")
         preview = (ans[:320] + "...") if len(ans) > 320 else ans
         print(preview)

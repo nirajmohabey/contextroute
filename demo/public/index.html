@@ -32,8 +32,8 @@
         <div class="hero-copy">
           <p class="overline hero-kicker"><span aria-hidden="true"></span> Multi-source RAG</p>
           <h1>Retrieval playground<span>.</span></h1>
-          <p class="intro">Ask a technical support question. See which sources rise to the top and what put them there.</p>
-          <div class="hero-stats"><a href="#corpus"><b>9</b> source files</a><span></span><a href="#evaluation"><b>16</b> evaluation queries</a></div>
+          <p class="intro">Ask a technical support question, read the supporting passage, and compare how two retrieval strategies rank the evidence.</p>
+          <div class="hero-stats"><a href="#corpus"><b>9</b> source files</a><span></span><a href="#evaluation">Explore evaluation results</a></div>
         </div>
         <figure class="diagram" aria-label="Documentation, forums, and blogs feed a shared index that returns ranked passages.">
           <canvas id="schematic" aria-hidden="true"></canvas>
@@ -45,7 +45,13 @@
           <form id="query-form">
             <label for="question">Support question</label>
             <textarea id="question" rows="2" maxlength="500" required spellcheck="true">Rate limits on the API</textarea>
-            <div class="submit-row"><span id="query-hint">Search the synthetic support corpus.</span><button class="primary" id="run" type="submit"><span class="play-icon" aria-hidden="true"></span><span>Run query</span></button></div>
+            <div class="submit-row">
+              <div class="strategy-choice">
+                <label for="strategy">Retrieval strategy</label>
+                <select id="strategy" name="strategy"><option value="weighted">Weighted hybrid</option><option value="rrf">Reciprocal rank fusion</option></select>
+              </div>
+              <button class="primary" id="run" type="submit"><span class="play-icon" aria-hidden="true"></span><span>Run query</span></button>
+            </div>
           </form>
           <p id="status" class="sr-only" role="status" aria-live="polite"></p>
           <p id="error" class="error" role="alert" hidden></p>
@@ -58,6 +64,10 @@
         </aside>
       </div>
       <section id="results" class="results" aria-labelledby="result-title">
+        <section id="answer" class="answer-card" aria-labelledby="answer-title" hidden>
+          <h2 id="answer-title" tabindex="-1">Answer from source</h2>
+          <div id="answer-body"></div>
+        </section>
         <div class="result-head"><h2 id="result-title" tabindex="-1">Ranked passages</h2><span id="result-meta" class="meta-label"></span></div>
         <div id="result-body" class="result-body"><div class="result-empty"><span class="stack-icon" aria-hidden="true">≋</span><p>Run a query to inspect the passages and their scores.</p></div></div>
       </section>
