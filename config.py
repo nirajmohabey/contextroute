@@ -7,7 +7,6 @@ from typing import Dict
 PROJECT_ROOT = Path(__file__).parent.resolve()
 DATA_DIR = PROJECT_ROOT / "data"
 LOGS_DIR = PROJECT_ROOT / "logs"
-EXAMPLES_DIR = PROJECT_ROOT / "examples"
 
 DOCUMENTATION_DIR = DATA_DIR / "documentation"
 FORUMS_DIR = DATA_DIR / "forums"
@@ -180,7 +179,6 @@ def classify_query_intent(query: str) -> str:
 for directory in (
     DATA_DIR,
     LOGS_DIR,
-    EXAMPLES_DIR,
     DOCUMENTATION_DIR,
     FORUMS_DIR,
     BLOGS_DIR,

@@ -12,10 +12,6 @@
 
 The indexed material is a **synthetic technical-support corpus** (healthcare-style, ContextRoute–branded fictional product). Run the engine end-to-end via `app.py` or `api.py`.
 
-## Problem
-
-Support-style questions arrive from **sources with different trust levels**. This stack **routes by intent**, **boosts** retrieval scores by source type, **fuses dense and lexical** signals, **optionally reranks** with a cross-encoder, and **generates** with a single hierarchy-aware prompt.
-
 ## Key engineering decisions
 
 | Decision | Chosen approach | Alternative | Reasoning |
@@ -148,25 +144,3 @@ python -m evaluation.evaluate --rerank-sweep
 - **`GET /health`** — `{"status": "ok"}` when the RAG finished startup; `"not_ready"` otherwise.
 
 **Observability:** append-only `logs/pipeline_trace.jsonl`. Stdout: loguru for startup, warnings, and errors.
-
-## Repository layout
-
-```
-./
-├── app.py
-├── api.py
-├── config.py
-├── setup_data.py
-├── requirements.txt
-├── data/
-├── evaluation/
-│   ├── gold_set.json
-│   ├── evaluate.py
-│   └── results/          # local; gitignored
-├── logs/
-└── src/
-```
-
-## Origin
-
-**ContextRoute** is an **evaluation-driven multi-source retrieval system** with a reproducible gold set and documented tradeoffs; the bundled corpus is fictional technical-support content.
