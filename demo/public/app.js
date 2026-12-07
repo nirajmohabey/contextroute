@@ -108,6 +108,24 @@ function showAnswer(data, passages) {
   $('answer').hidden = false;
 }
 
+let managedReport;
+async function linkManagedComparison(container, query, version) {
+  try {
+    managedReport ??= fetch('/databricks-sql-retrieval.json').then(response => {
+      if (!response.ok) throw new Error('No managed run');
+      return response.json();
+    });
+    const report = await managedReport;
+    if (report.corpus_version !== version) return;
+    const sample = report.queries.find(entry => entry.query.toLowerCase() === query.toLowerCase());
+    if (sample) {
+      const link = el('a','source-file','Compare the Databricks results for this question');
+      link.href = '/retrieval?' + new URLSearchParams({case:sample.id});
+      container.append(link);
+    }
+  } catch { managedReport = undefined; }
+}
+
 function showResults(query,data) {
   const body=$('result-body');
   const trace=el('div','trace');
@@ -122,6 +140,7 @@ function showResults(query,data) {
   duration.append(el('strong','',Math.round(data.elapsed_ms)+' ms'));
   trace.append(duration);
   body.replaceChildren(trace);
+  void linkManagedComparison(trace,query,data.corpus_version);
   const passages = data.results.map((item,index) => passage(item,index,strategy,data.corpus_version));
   showAnswer(data,passages);
   $('result-meta').textContent = data.results.length+' passages';

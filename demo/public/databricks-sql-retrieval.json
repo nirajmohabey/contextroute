@@ -1,0 +1,1567 @@
+{
+  "engine": "Databricks SQL",
+  "query_type": "EXACT_COSINE",
+  "platform": "Databricks Free Edition",
+  "statement_id": "01f1f26d-833e-1179-9a37-b0517240d7c2",
+  "recorded_at": "2026-12-07T18:39:21.798742+00:00",
+  "corpus_version": "8f729ed9eeea22f40533492089b92fd9899dbb0e9b090412643d0f66fd556f9f",
+  "passage_count": 257,
+  "query_count": 42,
+  "top_k": 5,
+  "queries": [
+    {
+      "id": "gold-01",
+      "query": "What are the HIPAA compliance features?",
+      "hits": [
+        {
+          "chunk_id": "documentation_user_guide.md_9",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.7197081308688874
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_5",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.6879132985574867
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_7",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.6796114528340245
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_11",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.6474611596768011
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_5",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.6398744985773515
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-02",
+      "query": "Does ContextRoute support encryption at rest?",
+      "hits": [
+        {
+          "chunk_id": "blogs_security_best_practices.md_1",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5344766967289716
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_86",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.48517677056054354
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_12",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.4825946556439242
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_1",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.47092479273533167
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_0",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.4631752988742455
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-03",
+      "query": "What user permissions and access controls exist?",
+      "hits": [
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_14",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.6463242733796376
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_20",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5898470311103092
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_26",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.533529764018213
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_25",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5280400465244718
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_6",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5108528301616562
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-04",
+      "query": "How do I troubleshoot voice recognition issues?",
+      "hits": [
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.5974262479991382
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_1",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.5234795848549887
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_11",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.45786709465065645
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_4",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.45361562553910867
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_5",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.4108171396459251
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-05",
+      "query": "Epic integration is not syncing data properly",
+      "hits": [
+        {
+          "chunk_id": "forums_epic_integration_issues.json_0",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.7695624274017789
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_1",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.7050352881248221
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_56",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.5019300361554969
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_2",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.4994110585168868
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_3",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.4734087742323308
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-06",
+      "query": "My headset fails during dictation",
+      "hits": [
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.36103249928277725
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_2",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.3551544723246641
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_1",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.3284962185962573
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_11",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.3066520657031035
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_4",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.2684136408049591
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-07",
+      "query": "What's new in the 2024 AI improvements?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_3",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.5805908443728199
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_0",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.5618239795886839
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_29",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.5186603145482778
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_25",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.4841062487592176
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_0",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.42851514666482204
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-08",
+      "query": "Latest product updates and release notes",
+      "hits": [
+        {
+          "chunk_id": "blogs_security_best_practices.md_71",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.3651580949343671
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_14",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.3588938479624301
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_19",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.3551211157892766
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_65",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.33867620578650487
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_1",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.32670910010846677
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-09",
+      "query": "How do I integrate ContextRoute with Epic EHR?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_0",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.7416779098528291
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_3",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.6586149972747631
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_2",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.6473043107889134
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_1",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.6374328589837167
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_21",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.6342560167898413
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-10",
+      "query": "What is the REST API for transcription?",
+      "hits": [
+        {
+          "chunk_id": "documentation_api_reference.md_5",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.5351891040068387
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_4",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.4585799586106522
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_2",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.4195435899159464
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_33",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.40804019827091287
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_2",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.40083059524651554
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-11",
+      "query": "What languages does voice recognition support?",
+      "hits": [
+        {
+          "chunk_id": "documentation_user_guide.md_5",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5033336170395047
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_4",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.43605095792565324
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_5",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.41710691428703944
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.39951286447687023
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_15",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.38601900064632666
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-12",
+      "query": "Best practices for ICD-10 coding suggestions workflow",
+      "hits": [
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_1",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.7041714613086443
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_0",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.6391436164891912
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_3",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.572753074532328
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_2",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.5641885192663639
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_10",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.559337986384134
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-13",
+      "query": "Security best practices for healthcare AI",
+      "hits": [
+        {
+          "chunk_id": "blogs_security_best_practices.md_0",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.8565282224104418
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_3",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.8131860837164593
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_85",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.7995848115103721
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_2",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.5470715980830577
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_29",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.47653948288129105
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-14",
+      "query": "Cerner integration overview",
+      "hits": [
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_12",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.6625249390649933
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_6",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.551136713447356
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_7",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5012340269022172
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_11",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.4573238774215773
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_14",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.44601630963966027
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-15",
+      "query": "Rate limits on the API",
+      "hits": [
+        {
+          "chunk_id": "documentation_api_reference.md_12",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.48944076095417777
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_13",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.47241409874407714
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_49",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.446561261956675
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_33",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.38959907221172213
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_46",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.3107867495956139
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "gold-16",
+      "query": "Community tips for voice training accuracy",
+      "hits": [
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.7166243966833276
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_1",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.7154846138062397
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_11",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5819479004060446
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_3",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.5047409702479937
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_2",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.4577870362925198
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch01",
+      "query": "How long does the initial voice calibration take for someone setting up an account?",
+      "hits": [
+        {
+          "chunk_id": "documentation_user_guide.md_11",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5342962181308263
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.4594309159732559
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_1",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.4363651040887929
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_2",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.39470239994264533
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_5",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.35412726417385976
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch02",
+      "query": "Which command in the API reference removes a saved /v1/transcriptions/{id} record?",
+      "hits": [
+        {
+          "chunk_id": "documentation_api_reference.md_5",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.5520564257449977
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_4",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.4331243216182995
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_9",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.3520665205034742
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_46",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.31222772440534013
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_48",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.3071613789134757
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch03",
+      "query": "We subscribe to the Professional API plan. How many calls are allowed each hour?",
+      "hits": [
+        {
+          "chunk_id": "documentation_api_reference.md_13",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.591206632101793
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_49",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.3987827668156687
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_11",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.36869772365273595
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_7",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.36852016167340107
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_46",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.36478747567338804
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch04",
+      "query": "What HTTP method does /v1/ehr/test expect?",
+      "hits": [
+        {
+          "chunk_id": "documentation_api_reference.md_7",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.5221780870168666
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_20",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.48106549759408107
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_33",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.47717970608983157
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_4",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.44537339123895264
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_34",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4228617664206025
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch05",
+      "query": "According to the HIPAA guide, how frequently are access rights reviewed?",
+      "hits": [
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_7",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.6120774303741846
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_5",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.5882542728912306
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_9",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5614729264264192
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_5",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5541753685872522
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_51",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.5002672142116975
+        }
+      ],
+      "expected_match_in_top5": false
+    },
+    {
+      "id": "ch06",
+      "query": "How often does the HIPAA guide say business associate agreements get reviewed?",
+      "hits": [
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_5",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.5327727734712367
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_21",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.5318059500189458
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_20",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.5302097502037697
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_0",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.46657483268949557
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_7",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.46283813203338425
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch07",
+      "query": "Our integration posts a medical_record_number. Which patient field is it mapped to?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_27",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.5977112846268935
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_25",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.5966600415034826
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_26",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.4248992766411731
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_26",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4240107142996827
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_9",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.4099891127876333
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch08",
+      "query": "Which Greenway Health products are supported by the integration guide?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_8",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.5589216963924116
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_7",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5063273173108341
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_6",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4897574862603907
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_0",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4547526840242389
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_68",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.44475509635129123
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch09",
+      "query": "What did the January update say about recognition in a loud room?",
+      "hits": [
+        {
+          "chunk_id": "documentation_user_guide.md_4",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.3547138070098508
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_5",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.3518986394972676
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_29",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.2780488688245035
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_67",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.27045501619202517
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_6",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.26467518528025874
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch10",
+      "query": "How accurate were ICD-10 suggestions in the January product update?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_10",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.45242059692825903
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_3",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.44339035550885136
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_1",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.4028769666255136
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_3",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.36869856111835303
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_29",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.3356277390132398
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch11",
+      "query": "What two flags should a session cookie carry in the security guide?",
+      "hits": [
+        {
+          "chunk_id": "blogs_security_best_practices.md_28",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5057415973630462
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_27",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.43715850669083317
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_50",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.43336953198118866
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_22",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4062721762998542
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_20",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.38414812002463994
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch12",
+      "query": "In the sample monitoring configuration, which tool is assigned to real_time_alerts?",
+      "hits": [
+        {
+          "chunk_id": "blogs_security_best_practices.md_56",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5915707403850928
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_65",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.5303729632932727
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_57",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.5092125627880271
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_40",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4803532366892655
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_23",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4279254660375142
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch13",
+      "query": "Which connector update did support recommend to the user whose Epic installation stopped syncing?",
+      "hits": [
+        {
+          "chunk_id": "forums_epic_integration_issues.json_0",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.5751488327520586
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_1",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.523329078074709
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_2",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.48322802570281875
+        },
+        {
+          "chunk_id": "forums_epic_integration_issues.json_3",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.46611807391441346
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_12",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.40292538769795105
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch14",
+      "query": "How fast did syncing become for the forum poster who installed the connector update?",
+      "hits": [
+        {
+          "chunk_id": "forums_epic_integration_issues.json_3",
+          "file": "epic_integration_issues.json",
+          "type": "forums",
+          "score": 0.4977445534875168
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_12",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.36680879032302005
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_49",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.3146868565479886
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_1",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.2847141104310502
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_1",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.27820693091961807
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch15",
+      "query": "At what confidence percentage does Dr. Patricia Lee always review a suggested code manually?",
+      "hits": [
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_5",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.7667010693909676
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_10",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.6338007107488487
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_2",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.5075695169299305
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_4",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.4431932580457514
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_3",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.438427775656904
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch16",
+      "query": "What did the coding specialist suggest checking before accepting a recommended diagnosis code?",
+      "hits": [
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_4",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.559698255111535
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_5",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.443634782997868
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_2",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.4291147915942782
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_10",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.4239739596504117
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_45",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.354997483902207
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch17",
+      "query": "What helped the doctor get department-specific abbreviations recognized during dictation?",
+      "hits": [
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_4",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.6312422716443343
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_5",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.5054730718551687
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_6",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.49726170855393803
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_30",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.45049237757438193
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_8",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.43273713443239753
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch18",
+      "query": "How frequently does the nurse practitioner recalibrate the voice system?",
+      "hits": [
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_2",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.5410480290909426
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_11",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.4535854793381141
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_1",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.3995964154247505
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_5",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.3835555162638336
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.38155580453837273
+        }
+      ],
+      "expected_match_in_top5": true
+    },
+    {
+      "id": "ch19",
+      "query": "What is the monthly price in dollars for the Professional API plan?",
+      "hits": [
+        {
+          "chunk_id": "documentation_api_reference.md_13",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.48819969115393563
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_13",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.3600615416834676
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_6",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.3577606726808826
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_7",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.3419732851892317
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_46",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.3212627325833215
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch20",
+      "query": "How many days exactly are patient recordings kept before automatic purging?",
+      "hits": [
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_2",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.3417144613620133
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_74",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.3218918568964446
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_31",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.30964780898275784
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_24",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.27346522030626297
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_15",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.26389163798808607
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch21",
+      "query": "Which specific firmware version should I flash on my headset for ContextRoute?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_1",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.42587556011738914
+        },
+        {
+          "chunk_id": "forums_voice_recognition_accuracy.json_0",
+          "file": "voice_recognition_accuracy.json",
+          "type": "forums",
+          "score": 0.385953438921232
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_1",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.37591821537971354
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_3",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.33264225957409
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_68",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.31758396165411273
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch22",
+      "query": "Does ContextRoute offer a native plugin for the dental software Dentrix Ascend?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_1",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.47896355339022484
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_1",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.46758215154873994
+        },
+        {
+          "chunk_id": "documentation_user_guide.md_2",
+          "file": "user_guide.md",
+          "type": "documentation",
+          "score": 0.4479136566378143
+        },
+        {
+          "chunk_id": "blogs_ai_improvements_2024.md_3",
+          "file": "ai_improvements_2024.md",
+          "type": "blogs",
+          "score": 0.43131891884918244
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_68",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.4164058672847279
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch23",
+      "query": "What is the coldest planet in our solar system?",
+      "hits": [
+        {
+          "chunk_id": "blogs_security_best_practices.md_12",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.13366003203419116
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_38",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.12256543320721928
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_7",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.12207577325663714
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_9",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.11655888983894115
+        },
+        {
+          "chunk_id": "documentation_hipaa_compliance.md_10",
+          "file": "hipaa_compliance.md",
+          "type": "documentation",
+          "score": 0.11222812221026396
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch24",
+      "query": "How long should a sourdough loaf cool before slicing?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_15",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.20504060628813026
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_31",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.17205978909231562
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_24",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.15742241131349458
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_13",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.13585661436380617
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_12",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.1188909332515699
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch25",
+      "query": "What torque should I use when tightening a bicycle stem bolt?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_17",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.13996258595692793
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_33",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.13996258595692793
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_2",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.12728287251358056
+        },
+        {
+          "chunk_id": "blogs_security_best_practices.md_66",
+          "file": "security_best_practices.md",
+          "type": "blogs",
+          "score": 0.12552588622868843
+        },
+        {
+          "chunk_id": "forums_coding_suggestions_workflow.json_0",
+          "file": "coding_suggestions_workflow.json",
+          "type": "forums",
+          "score": 0.12178983463773069
+        }
+      ],
+      "expected_match_in_top5": null
+    },
+    {
+      "id": "ch26",
+      "query": "Who composed the orchestral suite The Planets?",
+      "hits": [
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_7",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.12626663956596812
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_39",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.12176745563332467
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_15",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.09500004283259819
+        },
+        {
+          "chunk_id": "blogs_ehr_integration_guide.md_30",
+          "file": "ehr_integration_guide.md",
+          "type": "blogs",
+          "score": 0.08738382011123458
+        },
+        {
+          "chunk_id": "documentation_api_reference.md_4",
+          "file": "api_reference.md",
+          "type": "documentation",
+          "score": 0.08267253738894847
+        }
+      ],
+      "expected_match_in_top5": null
+    }
+  ]
+}

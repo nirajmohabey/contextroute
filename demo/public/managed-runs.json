@@ -1,0 +1,5 @@
+{
+  "runs": [
+    { "label": "Exact cosine · Databricks SQL", "path": "/databricks-sql-retrieval.json" }
+  ]
+}

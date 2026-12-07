@@ -33,12 +33,15 @@ def check(origin):
     assert outside["answer"] is None
     trace = json.loads(fetch("/retrieval-trace.json"))
     assert trace["readBack"] and trace["corpusVersion"] == version and len(trace["turns"]) == 2
-    managed = json.loads(fetch("/databricks-retrieval.json"))
-    assert managed["corpus_version"] == version and len(managed["queries"]) == managed["query_count"] > 0
-    assert all(len(q["hits"]) == managed["top_k"] for q in managed["queries"])
-    hit = managed["queries"][0]["hits"][0]
-    passage = json.loads(fetch("/api/query?" + urlencode({"chunk_id": hit["chunk_id"], "corpus_version": version})))
-    assert (passage["file"], passage["type"]) == (hit["file"], hit["type"])
+    runs = json.loads(fetch("/managed-runs.json"))["runs"]
+    assert runs
+    for run in runs:
+        managed = json.loads(fetch(run["path"]))
+        assert managed["corpus_version"] == version and len(managed["queries"]) == managed["query_count"] == 42
+        assert all(len(q["hits"]) == managed["top_k"] for q in managed["queries"])
+        hit = managed["queries"][0]["hits"][0]
+        passage = json.loads(fetch("/api/query?" + urlencode({"chunk_id": hit["chunk_id"], "corpus_version": version})))
+        assert (passage["file"], passage["type"]) == (hit["file"], hit["type"])
     print("Verified all three searches, cited passage lookup, stale-version refusal, answer abstention, MLflow trace and managed search replay.")
 
 

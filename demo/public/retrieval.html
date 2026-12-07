@@ -29,11 +29,12 @@
     <section aria-labelledby="managed-heading"><h2 id="managed-heading">Databricks search replay</h2>
       <p id="managed-status" role="status">Loading the recorded managed run…</p>
       <div id="managed" hidden>
+        <div id="engine-choice" hidden><label for="managed-engine">Managed search method</label><select id="managed-engine"></select></div>
         <label for="managed-case">Recorded question</label>
         <select id="managed-case"></select>
         <p class="report-note" id="managed-detail"></p>
         <ol id="managed-hits"></ol>
-        <div class="report-links"><a id="compare" href="/">Try this question in the live playground</a><a href="/databricks-retrieval.json">Managed run (JSON)</a></div>
+        <div class="report-links"><a id="compare" href="/">Try this question in the live playground</a><a id="managed-json" href="/databricks-sql-retrieval.json">Managed run (JSON)</a></div>
       </div>
     </section>
     <footer class="report-links"><a href="https://github.com/nirajmohabey/contextroute/releases/tag/retrieval-v3">Source and release evidence</a><a href="https://github.com/nirajmohabey/contextroute/actions/workflows/retrieval.yml">Docker and CI checks</a></footer>

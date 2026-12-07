@@ -47,7 +47,13 @@ async function showBenchmark() {
   return report;
 }
 function showHits(sample,version) {
-  get('managed-detail').textContent='Recorded top '+sample.hits.length+' · '+Math.round(sample.duration_ms)+' ms for this managed query. Open a passage to check the citation.';
+  const match=sample.expected_match_in_top5 === undefined ? 'These passages were ranked by exact cosine similarity in the SQL warehouse.' : sample.expected_match_in_top5 === null
+    ? 'This question has no labeled answer in the corpus. The nearest-neighbor search still returns passages.'
+    : sample.expected_match_in_top5
+      ? 'The top five contain a match for this question’s label.'
+      : 'The top five missed this question’s label.';
+  const timing=Number.isFinite(sample.duration_ms) ? ' · '+Math.round(sample.duration_ms)+' ms including the operator’s network round trip' : '';
+  get('managed-detail').textContent='Recorded top '+sample.hits.length+timing+'. '+match;
   get('compare').href=playground(sample.query);
   const results = sample.hits.map(hit=>{
     const item=element('li'), details=element('details'), summary=element('summary',hit.file+' · '+hit.chunk_id);
@@ -69,14 +75,27 @@ function showHits(sample,version) {
   get('managed-hits').replaceChildren(...results);
 }
 async function showManaged(benchmark) {
-  const managed = await json('/databricks-retrieval.json');
-  if(managed.corpus_version !== benchmark.corpusVersion || !managed.queries?.length) throw new Error('Different corpus or empty run');
-  get('managed-status').textContent=managed.engine+' returned results for '+managed.queries.length+' questions over '+managed.passage_count+
-    ' passages on '+managed.recorded_at.slice(0,10)+'. These results were recorded in '+managed.platform+'. Opening a citation reads the same version of the playground corpus.';
-  const picker=get('managed-case');
-  for(const sample of managed.queries) picker.add(new Option(sample.query,sample.id));
-  const update=()=>showHits(managed.queries[picker.selectedIndex],managed.corpus_version);
-  picker.addEventListener('change',update); update();
+  const {runs}=await json('/managed-runs.json');
+  const reports=await Promise.all(runs.map(run=>json(run.path)));
+  if(!runs.length || reports.some(report=>report.corpus_version!==benchmark.corpusVersion || !report.queries?.length)) throw new Error('Different corpus or empty run');
+  const picker=get('managed-case'), engines=get('managed-engine');
+  for(const run of runs) engines.add(new Option(run.label,run.path));
+  get('engine-choice').hidden=runs.length<2;
+  const initialCase=new URLSearchParams(location.search).get('case');
+  const update=()=>{
+    const report=reports[engines.selectedIndex];
+    showHits(report.queries[picker.selectedIndex],report.corpus_version);
+  };
+  const changeEngine=()=>{
+    const report=reports[engines.selectedIndex], selected=picker.value || initialCase;
+    picker.replaceChildren(...report.queries.map(sample=>new Option(sample.query,sample.id)));
+    if(report.queries.some(sample=>sample.id===selected)) picker.value=selected;
+    get('managed-status').textContent=report.engine+' returned results for '+report.queries.length+' questions over '+report.passage_count+
+      ' passages on '+report.recorded_at.slice(0,10)+'. These results were recorded in '+report.platform+'. Opening a citation reads the same version of the playground corpus.';
+    get('managed-json').href=runs[engines.selectedIndex].path;
+    update();
+  };
+  picker.addEventListener('change',update); engines.addEventListener('change',changeEngine); changeEngine();
   get('managed').hidden=false;
 }
 showBenchmark().then(report=>showManaged(report).catch(()=>{

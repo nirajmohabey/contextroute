@@ -17,7 +17,7 @@ def respond(data, status=200, headers=None):
 
 
 async def query(request: Request):
-    if request.method == "GET":
+    if request.method in {"GET", "HEAD"}:
         chunk_id = request.query_params.get("chunk_id")
         if chunk_id is None:
             return respond({"error": "Send your question with POST, or supply a passage ID."}, 405, {"Allow": "POST"})
