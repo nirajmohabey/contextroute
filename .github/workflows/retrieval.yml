@@ -35,7 +35,7 @@ jobs:
         run: python -m evaluation.check_selector_profiles --benchmark demo/public/retrieval-benchmark.json --output /tmp/context-route-numerics.json
       - name: Keep the runner's measured results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: retrieval-verification
           path: |
