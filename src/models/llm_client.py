@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 
 from config import LLM_MODEL, SOP_SYSTEM_PROMPT, SOP_USER_RULES
 from src.utils.logger import contextroute_logger
@@ -52,24 +52,35 @@ class LLMClient:
         contradictions = contradictions or []
 
         try:
+            model_used = "retrieval-only"
+            response_text = ""
             if self.client:
                 context = self._build_context(context_docs)
                 prompt = self._build_prompt(query, context, contradictions)
-                response = self.client.chat.completions.create(
-                    model=self.model,
-                    messages=[
-                        {"role": "system", "content": SOP_SYSTEM_PROMPT},
-                        {"role": "user", "content": prompt},
-                    ],
-                    max_tokens=500,
-                    temperature=0.3,
-                    top_p=0.9,
-                )
-                response_text = response.choices[0].message.content
-                self.total_requests += 1
-                if hasattr(response, "usage") and response.usage:
-                    self.total_tokens += response.usage.total_tokens
-            else:
+                try:
+                    response = self.client.chat.completions.create(
+                        model=self.model,
+                        messages=[
+                            {"role": "system", "content": SOP_SYSTEM_PROMPT},
+                            {"role": "user", "content": prompt},
+                        ],
+                        max_tokens=500,
+                        temperature=0.3,
+                        top_p=0.9,
+                    )
+                except OpenAIError as exc:
+                    contextroute_logger.logger.warning(
+                        f"Completion failed ({type(exc).__name__}), returning retrieved passages"
+                    )
+                else:
+                    if response.choices:
+                        response_text = (response.choices[0].message.content or "").strip()
+                    self.total_requests += 1
+                    if response.usage:
+                        self.total_tokens += response.usage.total_tokens
+                    if response_text:
+                        model_used = response.model or self.model
+            if not response_text:
                 response_text = self._generate_retrieval_only_response(query, context_docs)
 
             sources_used = [
@@ -96,7 +107,7 @@ class LLMClient:
                 query_intent=intent_enum,
                 sources_used=sources_used,
                 processing_time=resolved_processing_time,
-                model_used=self.model,
+                model_used=model_used,
                 timestamp=datetime.now(),
                 total_documents=total_documents,
             )
@@ -108,7 +119,7 @@ class LLMClient:
                 "sources_used": [s.value for s in sources_used],
                 "context_docs": context_docs,
                 "contradictions": contradictions,
-                "model_used": self.model,
+                "model_used": model_used,
                 "structured_response": structured_response,
             }
         except Exception as e:
@@ -120,7 +131,7 @@ class LLMClient:
                 "sources_used": [],
                 "context_docs": context_docs,
                 "contradictions": contradictions,
-                "model_used": self.model,
+                "model_used": "none",
                 "error": str(e),
             }
 
@@ -170,7 +181,7 @@ class LLMClient:
     def _generate_retrieval_only_response(self, query: str, context_docs: List[Dict[str, Any]]) -> str:
         sources = [doc.get("source_type", "unknown") for doc in context_docs]
         lines = [
-            f"Retrieval-only answer (no OPENAI_API_KEY) for: {query!r}\n",
+            f"Retrieved passages for {query!r}\n",
             "Top retrieved passages:\n",
         ]
         for i, doc in enumerate(context_docs[:5], 1):

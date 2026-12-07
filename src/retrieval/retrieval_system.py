@@ -12,6 +12,7 @@ from config import (
 from src.utils.logger import contextroute_logger
 
 from .embedding_model import EmbeddingModel
+from .fusion import validate_strategy
 from .reranker import Reranker
 from .vector_store import VectorStore
 
@@ -55,8 +56,10 @@ class RetrievalSystem:
         top_k: Optional[int] = None,
         use_reranking: Optional[bool] = None,
         rerank_alpha: Optional[float] = None,
+        strategy: str = "weighted",
     ) -> List[Dict[str, Any]]:
         start = time.time()
+        validate_strategy(strategy)
         if top_k is None:
             top_k = RETRIEVAL_CONFIG["top_k"]
         if use_reranking is None:
@@ -81,6 +84,7 @@ class RetrievalSystem:
                 source_boosts=boosts,
                 query_text=query,
                 default_boost=0.02,
+                strategy=strategy,
             )
 
             if not use_reranking:

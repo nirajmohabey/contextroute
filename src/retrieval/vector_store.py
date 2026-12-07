@@ -10,6 +10,7 @@ import faiss
 import numpy as np
 
 from config import BM25_MAX_DOCUMENTS_SCORED, HYBRID_RETRIEVAL
+from .fusion import fuse
 
 
 class VectorStore:
@@ -83,8 +84,9 @@ class VectorStore:
         top_k: int,
         dense_weight: float,
         bm25_weight: float,
+        strategy: str = "weighted",
     ) -> List[Dict[str, Any]]:
-        """Fuse globally min-max normalized dense cosine and BM25 (no extra deps)."""
+        """Fuse dense cosine and BM25 scores before intent source boosts."""
         self._ensure_bm25()
         n = len(self.documents)
         if n == 0:
@@ -98,7 +100,7 @@ class VectorStore:
 
         cap = int(BM25_MAX_DOCUMENTS_SCORED) if BM25_MAX_DOCUMENTS_SCORED else 0
         if cap > 0 and n > cap:
-            top_idx = np.argsort(-dense)[:cap]
+            top_idx = np.argsort(-dense, kind="stable")[:cap]
             top_list = [int(i) for i in top_idx]
             bm25_vals = self._bm25.scores_for_indices(query_text, top_list)
             bm25 = np.zeros(n, dtype=np.float64)
@@ -107,18 +109,15 @@ class VectorStore:
         else:
             bm25 = np.array(self._bm25.scores(query_text), dtype=np.float64)
 
-        d_norm = (dense - dense.min()) / (dense.max() - dense.min() + 1e-12)
-        b_norm = (bm25 - bm25.min()) / (bm25.max() - bm25.min() + 1e-12)
-        comb = dense_weight * d_norm + bm25_weight * b_norm
-
-        idx = np.argsort(-comb)[:top_k]
         results: List[Dict[str, Any]] = []
-        for rank, i in enumerate(idx):
-            i = int(i)
+        for rank, row in enumerate(fuse(dense, bm25, top_k, dense_weight, bm25_weight, strategy)):
+            i = row.pop("index")
             doc = self.documents[i].copy()
+            doc.update(row)
+            doc["strategy"] = strategy
             doc["similarity_score"] = float(dense[i])
             doc["bm25_score"] = float(bm25[i])
-            doc["hybrid_retrieval_score"] = float(comb[i])
+            doc["hybrid_retrieval_score"] = row["fusion_score"]
             doc["rank"] = rank
             results.append(doc)
         return results
@@ -130,6 +129,7 @@ class VectorStore:
         source_boosts: Dict[str, float],
         query_text: str = "",
         default_boost: float = 0.02,
+        strategy: str = "weighted",
     ) -> List[Dict[str, Any]]:
         hy = HYBRID_RETRIEVAL
         if hy.get("enabled") and query_text.strip():
@@ -139,6 +139,7 @@ class VectorStore:
                 retrieve_k,
                 float(hy.get("dense_weight", 0.65)),
                 float(hy.get("bm25_weight", 0.35)),
+                strategy,
             )
         else:
             initial = self.search(query_embedding, retrieve_k)

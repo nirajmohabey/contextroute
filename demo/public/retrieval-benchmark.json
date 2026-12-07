@@ -1,0 +1,3697 @@
+{
+  "schemaVersion": 1,
+  "k": 5,
+  "datasets": {
+    "original": {
+      "count": 16,
+      "sha256": "ed157b615e898698460d88237315e43c6724c2f73534d3ba33fef6458cf59ccd"
+    },
+    "challenge": {
+      "version": 1,
+      "count": 26,
+      "positiveCount": 18,
+      "negativeCount": 8,
+      "sha256": "2d7450c5a8d59bb07ac924ab85e3403879e638a2a13907d0f971a70d077c77e8"
+    }
+  },
+  "runtime": {
+    "numpy": "1.26.4",
+    "onnxruntime": "1.22.1",
+    "tokenizers": "0.20.3"
+  },
+  "assetSha256": {
+    "encoder.onnx": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
+    "vectors.npy": "f23ee5cdeefabe6faa9ea8ded14f445ddbb752a62f8bd95f301a9d1979591a9e",
+    "index.json": "6181d5f6ec318d45914ae990933b53e2c711a6115bcbdf4535e33202c1e2bd6a",
+    "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+    "relevance.onnx": "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9",
+    "relevance-tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+  },
+  "method": {
+    "source": "A hit requires a labeled filename in the first five results.",
+    "evidence": "All labeled text fragments must occur together in one returned passage from a labeled file. Matching ignores case and whitespace runs.",
+    "mrr": "A case scores the reciprocal of its first matching rank within five results, or zero for a miss. MRR is the mean across positive cases.",
+    "abstention": "An unsupported question passes only when the engine returns zero results.",
+    "answers": "The ungated extractor and deployed cross-encoder selector use the same ranked passages. An evidence-bearing answer must quote a displayed passage from a labeled source and contain every evidence fragment within the quote. Unsupported answer abstention counts no displayed answer, even if passages remain visible.",
+    "scope": "One small synthetic corpus. Challenge questions and labels were written against its sources before testing the strategies. Original queries have source and intent labels only."
+  },
+  "strategies": {
+    "weighted": {
+      "original": {
+        "count": 16,
+        "sourceHits": 16,
+        "sourceMRR": 0.9375,
+        "intentMatches": 16
+      },
+      "challenge": {
+        "positiveCount": 18,
+        "negativeCount": 8,
+        "sourceHits": 18,
+        "sourceMRR": 0.972222,
+        "evidenceHits": 17,
+        "evidenceMRR": 0.907407,
+        "abstainedNegatives": 3,
+        "falsePositives": 5,
+        "answerSelection": {
+          "ungated": {
+            "positivesAnswered": 18,
+            "positiveEvidenceAnswers": 16,
+            "negativesAbstained": 3,
+            "negativesAnswered": 5
+          },
+          "crossEncoder": {
+            "positivesAnswered": 14,
+            "positiveEvidenceAnswers": 14,
+            "negativesAbstained": 8,
+            "negativesAnswered": 0
+          }
+        }
+      }
+    },
+    "rrf": {
+      "original": {
+        "count": 16,
+        "sourceHits": 16,
+        "sourceMRR": 0.96875,
+        "intentMatches": 16
+      },
+      "challenge": {
+        "positiveCount": 18,
+        "negativeCount": 8,
+        "sourceHits": 18,
+        "sourceMRR": 0.925926,
+        "evidenceHits": 17,
+        "evidenceMRR": 0.842593,
+        "abstainedNegatives": 3,
+        "falsePositives": 5,
+        "answerSelection": {
+          "ungated": {
+            "positivesAnswered": 18,
+            "positiveEvidenceAnswers": 14,
+            "negativesAbstained": 3,
+            "negativesAnswered": 5
+          },
+          "crossEncoder": {
+            "positivesAnswered": 14,
+            "positiveEvidenceAnswers": 14,
+            "negativesAbstained": 8,
+            "negativesAnswered": 0
+          }
+        }
+      }
+    }
+  },
+  "cases": {
+    "original": [
+      {
+        "id": "gold-01",
+        "kind": "gold",
+        "query": "What are the HIPAA compliance features?",
+        "expectedFiles": [
+          "hipaa_compliance.md"
+        ],
+        "expectedIntent": "COMPLIANCE",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "security_best_practices.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 2,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "- **Administrative Safeguards**: Security policies, workforce training, access management\n- **Physical Safeguards**: Facility access controls, workstation security, device controls\n- **Technical Safeguards**: Access control, audit controls, integrity controls, transmission security",
+                "citationId": "blogs_security_best_practices.md_5"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 2,
+                "text": "ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.",
+                "citationId": "documentation_hipaa_compliance.md_0"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 3.7142066955566406,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Designated Security Officer**: Responsible for HIPAA compliance\n- **Regular Audits**: Quarterly security assessments\n- **Incident Response**: 24/7 security monitoring",
+                "citationId": "documentation_hipaa_compliance.md_5"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 2,
+                "text": "ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.",
+                "citationId": "documentation_hipaa_compliance.md_0"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 3.8060178756713867,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-02",
+        "kind": "gold",
+        "query": "Does ContextRoute support encryption at rest?",
+        "expectedFiles": [
+          "hipaa_compliance.md",
+          "security_best_practices.md"
+        ],
+        "expectedIntent": "COMPLIANCE",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "hipaa_compliance.md",
+              "api_reference.md",
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Encryption**: AES-256 encryption at rest\n- **Secure Transmission**: TLS 1.3 for data in transit\n- **Mobile Device Management**: Enterprise MDM support",
+                "citationId": "documentation_hipaa_compliance.md_12"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -1.3076335191726685,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "api_reference.md",
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Encryption**: AES-256 encryption at rest\n- **Secure Transmission**: TLS 1.3 for data in transit\n- **Mobile Device Management**: Enterprise MDM support",
+                "citationId": "documentation_hipaa_compliance.md_12"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -1.5662155151367188,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-03",
+        "kind": "gold",
+        "query": "What user permissions and access controls exist?",
+        "expectedFiles": [
+          "hipaa_compliance.md",
+          "user_guide.md"
+        ],
+        "expectedIntent": "COMPLIANCE",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "hipaa_compliance.md",
+              "user_guide.md",
+              "hipaa_compliance.md",
+              "security_best_practices.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Multi-Factor Authentication**: Required for all accounts\n- **Single Sign-On**: Enterprise SSO integration\n- **Role-Based Permissions**: Granular access controls\n- **Session Management**: Automatic timeout and monitoring",
+                "citationId": "documentation_hipaa_compliance.md_14"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Multi-Factor Authentication**: Required for all accounts\n- **Single Sign-On**: Enterprise SSO integration\n- **Role-Based Permissions**: Granular access controls\n- **Session Management**: Automatic timeout and monitoring",
+                "citationId": "documentation_hipaa_compliance.md_14"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.2693216800689697,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "user_guide.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Multi-Factor Authentication**: Required for all accounts\n- **Single Sign-On**: Enterprise SSO integration\n- **Role-Based Permissions**: Granular access controls\n- **Session Management**: Automatic timeout and monitoring",
+                "citationId": "documentation_hipaa_compliance.md_14"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Multi-Factor Authentication**: Required for all accounts\n- **Single Sign-On**: Enterprise SSO integration\n- **Role-Based Permissions**: Granular access controls\n- **Session Management**: Automatic timeout and monitoring",
+                "citationId": "documentation_hipaa_compliance.md_14"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.1068172454833984,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-04",
+        "kind": "gold",
+        "query": "How do I troubleshoot voice recognition issues?",
+        "expectedFiles": [
+          "voice_recognition_accuracy.json",
+          "user_guide.md"
+        ],
+        "expectedIntent": "TROUBLESHOOTING",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "epic_integration_issues.json",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 4,
+                "text": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
+                "citationId": "forums_epic_integration_issues.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.539449691772461,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "epic_integration_issues.json",
+              "user_guide.md",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 2,
+                "text": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
+                "citationId": "forums_epic_integration_issues.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.6279382705688477,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-05",
+        "kind": "gold",
+        "query": "Epic integration is not syncing data properly",
+        "expectedFiles": [
+          "epic_integration_issues.json",
+          "ehr_integration_guide.md"
+        ],
+        "expectedIntent": "TROUBLESHOOTING",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ehr_integration_guide.md",
+              "epic_integration_issues.json",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Thread: Epic Integration Troubleshooting]",
+                "citationId": "forums_epic_integration_issues.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 2,
+                "text": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
+                "citationId": "forums_epic_integration_issues.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 8.058244705200195,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Thread: Epic Integration Troubleshooting]",
+                "citationId": "forums_epic_integration_issues.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 2,
+                "text": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
+                "citationId": "forums_epic_integration_issues.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 8.058244705200195,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-06",
+        "kind": "gold",
+        "query": "My headset fails during dictation",
+        "expectedFiles": [
+          "voice_recognition_accuracy.json",
+          "user_guide.md"
+        ],
+        "expectedIntent": "TROUBLESHOOTING",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "voice_recognition_accuracy.json",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone",
+                "citationId": "forums_voice_recognition_accuracy.json_2"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -8.971537590026855,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone",
+                "citationId": "forums_voice_recognition_accuracy.json_2"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -8.949708938598633,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-07",
+        "kind": "gold",
+        "query": "What's new in the 2024 AI improvements?",
+        "expectedFiles": [
+          "ai_improvements_2024.md"
+        ],
+        "expectedIntent": "FEATURE",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "FEATURE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Engineering Team  \n**Date:** January 15, 2024  \n**Category:** Product Updates",
+                "citationId": "blogs_ai_improvements_2024.md_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 2,
+                "text": "We're excited to announce significant improvements to ContextRoute's AI capabilities in our January 2024 release. These enhancements focus on accuracy, performance, and user experience.",
+                "citationId": "blogs_ai_improvements_2024.md_3"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 7.912787914276123,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "FEATURE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Engineering Team  \n**Date:** January 15, 2024  \n**Category:** Product Updates",
+                "citationId": "blogs_ai_improvements_2024.md_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 2,
+                "text": "We're excited to announce significant improvements to ContextRoute's AI capabilities in our January 2024 release. These enhancements focus on accuracy, performance, and user experience.",
+                "citationId": "blogs_ai_improvements_2024.md_3"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 7.896386623382568,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-08",
+        "kind": "gold",
+        "query": "Latest product updates and release notes",
+        "expectedFiles": [
+          "ai_improvements_2024.md"
+        ],
+        "expectedIntent": "FEATURE",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "FEATURE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Engineering Team  \n**Date:** January 15, 2024  \n**Category:** Product Updates",
+                "citationId": "blogs_ai_improvements_2024.md_1"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -2.980544090270996,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "FEATURE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Engineering Team  \n**Date:** January 15, 2024  \n**Category:** Product Updates",
+                "citationId": "blogs_ai_improvements_2024.md_1"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -2.980544090270996,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-09",
+        "kind": "gold",
+        "query": "How do I integrate ContextRoute with Epic EHR?",
+        "expectedFiles": [
+          "ehr_integration_guide.md",
+          "user_guide.md",
+          "epic_integration_issues.json"
+        ],
+        "expectedIntent": "GENERAL",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "ehr_integration_guide.md",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Integration Team  \n**Date:** January 12, 2024  \n**Category:** Technical Guide",
+                "citationId": "blogs_ehr_integration_guide.md_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "epic_integration_issues.json",
+                "rank": 2,
+                "text": "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?",
+                "citationId": "forums_epic_integration_issues.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.361599922180176,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "ehr_integration_guide.md",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ehr_integration_guide.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Integration Team  \n**Date:** January 12, 2024  \n**Category:** Technical Guide",
+                "citationId": "blogs_ehr_integration_guide.md_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 4,
+                "text": "This comprehensive guide covers everything you need to know about integrating ContextRoute AI Assistant with your Electronic Health Record (EHR) system. We'll walk you through the process step-by-step, from initial setup to advanced configuration.",
+                "citationId": "blogs_ehr_integration_guide.md_3"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.2989091873168945,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-10",
+        "kind": "gold",
+        "query": "What is the REST API for transcription?",
+        "expectedFiles": [
+          "api_reference.md"
+        ],
+        "expectedIntent": "GENERAL",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "api_reference.md",
+              "api_reference.md",
+              "api_reference.md",
+              "user_guide.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 0.7234572768211365,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "api_reference.md",
+              "api_reference.md",
+              "api_reference.md",
+              "user_guide.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 0.7234572768211365,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-11",
+        "kind": "gold",
+        "query": "What languages does voice recognition support?",
+        "expectedFiles": [
+          "user_guide.md"
+        ],
+        "expectedIntent": "TROUBLESHOOTING",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "user_guide.md",
+                "rank": 1,
+                "text": "- **Accuracy**: 95%+ accuracy for medical terminology\n- **Languages**: Supports English, Spanish, and French\n- **Customization**: Adapts to individual speech patterns\n- **Real-time Processing**: Sub-second response times",
+                "citationId": "documentation_user_guide.md_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "user_guide.md",
+                "rank": 1,
+                "text": "- **Accuracy**: 95%+ accuracy for medical terminology\n- **Languages**: Supports English, Spanish, and French\n- **Customization**: Adapts to individual speech patterns\n- **Real-time Processing**: Sub-second response times",
+                "citationId": "documentation_user_guide.md_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 6.950479984283447,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "user_guide.md",
+              "epic_integration_issues.json"
+            ],
+            "sourceRank": 2,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "user_guide.md",
+                "rank": 2,
+                "text": "- **Accuracy**: 95%+ accuracy for medical terminology\n- **Languages**: Supports English, Spanish, and French\n- **Customization**: Adapts to individual speech patterns\n- **Real-time Processing**: Sub-second response times",
+                "citationId": "documentation_user_guide.md_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 7.068003177642822,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-12",
+        "kind": "gold",
+        "query": "Best practices for ICD-10 coding suggestions workflow",
+        "expectedFiles": [
+          "coding_suggestions_workflow.json"
+        ],
+        "expectedIntent": "GENERAL",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Thread: Best Practices for Coding Suggestions]",
+                "citationId": "forums_coding_suggestions_workflow.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 2,
+                "text": "I've been experimenting with ContextRoute's AI coding suggestions feature. It's quite impressive - it suggests ICD-10 codes based on my dictation. However, I want to make sure I'm using it correctly. What's the best workflow?",
+                "citationId": "forums_coding_suggestions_workflow.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.151168346405029,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Thread: Best Practices for Coding Suggestions]",
+                "citationId": "forums_coding_suggestions_workflow.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 2,
+                "text": "I've been experimenting with ContextRoute's AI coding suggestions feature. It's quite impressive - it suggests ICD-10 codes based on my dictation. However, I want to make sure I'm using it correctly. What's the best workflow?",
+                "citationId": "forums_coding_suggestions_workflow.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.126895904541016,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-13",
+        "kind": "gold",
+        "query": "Security best practices for healthcare AI",
+        "expectedFiles": [
+          "security_best_practices.md",
+          "hipaa_compliance.md"
+        ],
+        "expectedIntent": "COMPLIANCE",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "hipaa_compliance.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "**Author:** ContextRoute Security Team  \n**Date:** January 14, 2024  \n**Category:** Security",
+                "citationId": "blogs_security_best_practices.md_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "security_best_practices.md",
+                "rank": 3,
+                "text": "Implementing comprehensive security measures for healthcare AI systems requires a multi-layered approach covering technical, administrative, and physical safeguards. Regular assessment, monitoring, and improvement are essential for maintaining robust security posture.\n\nRemember that security is not a one-time implementation but an ongoing process that requires continuous attention and improvement.",
+                "citationId": "blogs_security_best_practices.md_85"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 9.591177940368652,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "security_best_practices.md",
+              "hipaa_compliance.md",
+              "security_best_practices.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.",
+                "citationId": "documentation_hipaa_compliance.md_2"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "security_best_practices.md",
+                "rank": 5,
+                "text": "Implementing comprehensive security measures for healthcare AI systems requires a multi-layered approach covering technical, administrative, and physical safeguards. Regular assessment, monitoring, and improvement are essential for maintaining robust security posture.\n\nRemember that security is not a one-time implementation but an ongoing process that requires continuous attention and improvement.",
+                "citationId": "blogs_security_best_practices.md_85"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 9.569903373718262,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-14",
+        "kind": "gold",
+        "query": "Cerner integration overview",
+        "expectedFiles": [
+          "ehr_integration_guide.md",
+          "user_guide.md"
+        ],
+        "expectedIntent": "GENERAL",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ehr_integration_guide.md",
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 2,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "- **Epic Integration**: Improved sync reliability and speed\n- **Cerner Compatibility**: Enhanced Cerner Millennium integration\n- **API Performance**: 50% faster API response times\n- **Webhook Support**: Real-time notifications for integration events",
+                "citationId": "blogs_ai_improvements_2024.md_12"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 2,
+                "text": "- **Epic MyChart**: Full integration with Epic's FHIR API\n- **Cerner Millennium**: Complete Cerner PowerChart integration\n- **Allscripts**: Professional EHR and Sunrise integration\n- **NextGen**: Ambulatory and inpatient EHR support",
+                "citationId": "blogs_ehr_integration_guide.md_6"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.668217658996582,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "ehr_integration_guide.md",
+              "user_guide.md",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "user_guide.md",
+                "rank": 1,
+                "text": "- **EHR Integration**: Seamless connection with Epic, Cerner, Allscripts\n- **API Access**: RESTful API for custom integrations\n- **HL7 FHIR**: Full compliance with healthcare data standards\n- **Single Sign-On**: Enterprise authentication support",
+                "citationId": "documentation_user_guide.md_7"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 3,
+                "text": "- **Epic MyChart**: Full integration with Epic's FHIR API\n- **Cerner Millennium**: Complete Cerner PowerChart integration\n- **Allscripts**: Professional EHR and Sunrise integration\n- **NextGen**: Ambulatory and inpatient EHR support",
+                "citationId": "blogs_ehr_integration_guide.md_6"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.668217658996582,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-15",
+        "kind": "gold",
+        "query": "Rate limits on the API",
+        "expectedFiles": [
+          "api_reference.md"
+        ],
+        "expectedIntent": "GENERAL",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "api_reference.md",
+              "api_reference.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_12"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_12"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.272736072540283,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "api_reference.md",
+              "security_best_practices.md",
+              "user_guide.md",
+              "security_best_practices.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_12"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_12"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.399403095245361,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "gold-16",
+        "kind": "gold",
+        "query": "Community tips for voice training accuracy",
+        "expectedFiles": [
+          "voice_recognition_accuracy.json"
+        ],
+        "expectedIntent": "TROUBLESHOOTING",
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 2,
+                "text": "1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly",
+                "citationId": "forums_voice_recognition_accuracy.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.357607841491699,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 2,
+                "text": "1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly",
+                "citationId": "forums_voice_recognition_accuracy.json_1"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.357607841491699,
+              "accepted": true
+            }
+          }
+        }
+      }
+    ],
+    "challenge": [
+      {
+        "id": "ch01",
+        "kind": "paraphrase",
+        "query": "How long does the initial voice calibration take for someone setting up an account?",
+        "expectedFiles": [
+          "user_guide.md"
+        ],
+        "evidence": [
+          "5-minute voice calibration"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "user_guide.md",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "1. **Account Setup**: Contact your administrator for account creation\n2. **Voice Training**: Complete 5-minute voice calibration\n3. **EHR Connection**: Configure your EHR integration\n4. **Team Training**: Schedule training sessions for your team",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "user_guide.md",
+                "rank": 1,
+                "text": "1. **Account Setup**: Contact your administrator for account creation\n2. **Voice Training**: Complete 5-minute voice calibration\n3. **EHR Connection**: Configure your EHR integration\n4. **Team Training**: Schedule training sessions for your team",
+                "citationId": "documentation_user_guide.md_11"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "user_guide.md",
+                "rank": 1,
+                "text": "1. **Account Setup**: Contact your administrator for account creation\n2. **Voice Training**: Complete 5-minute voice calibration\n3. **EHR Connection**: Configure your EHR integration\n4. **Team Training**: Schedule training sessions for your team",
+                "citationId": "documentation_user_guide.md_11"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 3.6071524620056152,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "epic_integration_issues.json",
+              "user_guide.md"
+            ],
+            "sourceRank": 3,
+            "evidenceRank": 3,
+            "evidencePassage": "1. **Account Setup**: Contact your administrator for account creation\n2. **Voice Training**: Complete 5-minute voice calibration\n3. **EHR Connection**: Configure your EHR integration\n4. **Team Training**: Schedule training sessions for your team",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": false,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly",
+                "citationId": "forums_voice_recognition_accuracy.json_1"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "user_guide.md",
+                "rank": 3,
+                "text": "1. **Account Setup**: Contact your administrator for account creation\n2. **Voice Training**: Complete 5-minute voice calibration\n3. **EHR Connection**: Configure your EHR integration\n4. **Team Training**: Schedule training sessions for your team",
+                "citationId": "documentation_user_guide.md_11"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 3.785856008529663,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch02",
+        "kind": "exact-token",
+        "query": "Which command in the API reference removes a saved /v1/transcriptions/{id} record?",
+        "expectedFiles": [
+          "api_reference.md"
+        ],
+        "evidence": [
+          "DELETE",
+          "/v1/transcriptions/{id}",
+          "Delete transcription"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "api_reference.md",
+              "api_reference.md",
+              "api_reference.md",
+              "api_reference.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_5"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_5"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.4541730880737305,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "api_reference.md",
+              "api_reference.md",
+              "api_reference.md",
+              "security_best_practices.md",
+              "api_reference.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_5"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/transcribe` - Convert speech to text\n- **GET** `/v1/transcriptions/{id}` - Retrieve transcription\n- **DELETE** `/v1/transcriptions/{id}` - Delete transcription",
+                "citationId": "documentation_api_reference.md_5"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.35222053527832,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch03",
+        "kind": "paraphrase",
+        "query": "We subscribe to the Professional API plan. How many calls are allowed each hour?",
+        "expectedFiles": [
+          "api_reference.md"
+        ],
+        "evidence": [
+          "Professional",
+          "1,000 requests/hour"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "api_reference.md",
+              "security_best_practices.md",
+              "user_guide.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_13"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_13"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.372496128082275,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "api_reference.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md",
+              "user_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_13"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_13"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.239103317260742,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch04",
+        "kind": "exact-token",
+        "query": "What HTTP method does /v1/ehr/test expect?",
+        "expectedFiles": [
+          "api_reference.md"
+        ],
+        "evidence": [
+          "POST",
+          "/v1/ehr/test",
+          "Test EHR integration"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "api_reference.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **POST** `/v1/ehr/sync` - Sync with EHR system\n- **GET** `/v1/ehr/status` - Check EHR connection status\n- **POST** `/v1/ehr/test` - Test EHR integration",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/ehr/sync` - Sync with EHR system\n- **GET** `/v1/ehr/status` - Check EHR connection status\n- **POST** `/v1/ehr/test` - Test EHR integration",
+                "citationId": "documentation_api_reference.md_7"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/ehr/sync` - Sync with EHR system\n- **GET** `/v1/ehr/status` - Check EHR connection status\n- **POST** `/v1/ehr/test` - Test EHR integration",
+                "citationId": "documentation_api_reference.md_7"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 0.40225154161453247,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "api_reference.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **POST** `/v1/ehr/sync` - Sync with EHR system\n- **GET** `/v1/ehr/status` - Check EHR connection status\n- **POST** `/v1/ehr/test` - Test EHR integration",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/ehr/sync` - Sync with EHR system\n- **GET** `/v1/ehr/status` - Check EHR connection status\n- **POST** `/v1/ehr/test` - Test EHR integration",
+                "citationId": "documentation_api_reference.md_7"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **POST** `/v1/ehr/sync` - Sync with EHR system\n- **GET** `/v1/ehr/status` - Check EHR connection status\n- **POST** `/v1/ehr/test` - Test EHR integration",
+                "citationId": "documentation_api_reference.md_7"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 0.40225154161453247,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch05",
+        "kind": "paraphrase",
+        "query": "According to the HIPAA guide, how frequently are access rights reviewed?",
+        "expectedFiles": [
+          "hipaa_compliance.md"
+        ],
+        "evidence": [
+          "Monthly access reviews"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "user_guide.md",
+              "hipaa_compliance.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": false,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **HIPAA Training**: Mandatory for all employees\n- **Background Checks**: Comprehensive screening process\n- **Access Controls**: Role-based access management",
+                "citationId": "documentation_hipaa_compliance.md_7"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -5.4500908851623535,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "user_guide.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": false,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **HIPAA Training**: Mandatory for all employees\n- **Background Checks**: Comprehensive screening process\n- **Access Controls**: Role-based access management",
+                "citationId": "documentation_hipaa_compliance.md_7"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -5.346147060394287,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch06",
+        "kind": "paraphrase",
+        "query": "How often does the HIPAA guide say business associate agreements get reviewed?",
+        "expectedFiles": [
+          "hipaa_compliance.md"
+        ],
+        "evidence": [
+          "Annual agreement reviews"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "## Business Associate Agreements\n\n- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+                "citationId": "documentation_hipaa_compliance.md_20"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+                "citationId": "documentation_hipaa_compliance.md_20"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 1.8726592063903809,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "hipaa_compliance.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "## Business Associate Agreements\n\n- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+                "citationId": "documentation_hipaa_compliance.md_20"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "- **Standard BAA**: Available for all customers\n- **Custom Agreements**: Tailored for enterprise needs\n- **Regular Updates**: Annual agreement reviews\n- **Compliance Monitoring**: Ongoing compliance verification",
+                "citationId": "documentation_hipaa_compliance.md_20"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 1.8726592063903809,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch07",
+        "kind": "exact-token",
+        "query": "Our integration posts a medical_record_number. Which patient field is it mapped to?",
+        "expectedFiles": [
+          "ehr_integration_guide.md"
+        ],
+        "evidence": [
+          "medical_record_number",
+          "patient.mrn"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+                "citationId": "blogs_ehr_integration_guide.md_26"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 2,
+                "text": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+                "citationId": "blogs_ehr_integration_guide.md_25"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.9668917655944824,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "ehr_integration_guide.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "coding_suggestions_workflow.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+                "citationId": "blogs_ehr_integration_guide.md_26"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 4,
+                "text": "```json\n{\n  \"patient_mapping\": {\n    \"patient_id\": \"ehr_patient_id\",\n    \"first_name\": \"patient.first_name\",\n    \"last_name\": \"patient.last_name\",\n    \"date_of_birth\": \"patient.dob\",\n    \"medical_record_number\": \"patient.mrn\"\n  }\n}\n```",
+                "citationId": "blogs_ehr_integration_guide.md_25"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.953324794769287,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch08",
+        "kind": "exact-token",
+        "query": "Which Greenway Health products are supported by the integration guide?",
+        "expectedFiles": [
+          "ehr_integration_guide.md"
+        ],
+        "evidence": [
+          "Intergy and Prime Suite"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **eClinicalWorks**: Cloud-based EHR integration\n- **athenahealth**: Cloud-based practice management\n- **Greenway Health**: Intergy and Prime Suite support\n- **Custom Systems**: API-based integration for custom EHRs",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "- **eClinicalWorks**: Cloud-based EHR integration\n- **athenahealth**: Cloud-based practice management\n- **Greenway Health**: Intergy and Prime Suite support\n- **Custom Systems**: API-based integration for custom EHRs",
+                "citationId": "blogs_ehr_integration_guide.md_8"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "- **eClinicalWorks**: Cloud-based EHR integration\n- **athenahealth**: Cloud-based practice management\n- **Greenway Health**: Intergy and Prime Suite support\n- **Custom Systems**: API-based integration for custom EHRs",
+                "citationId": "blogs_ehr_integration_guide.md_8"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.549205780029297,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "hipaa_compliance.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **eClinicalWorks**: Cloud-based EHR integration\n- **athenahealth**: Cloud-based practice management\n- **Greenway Health**: Intergy and Prime Suite support\n- **Custom Systems**: API-based integration for custom EHRs",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "- **eClinicalWorks**: Cloud-based EHR integration\n- **athenahealth**: Cloud-based practice management\n- **Greenway Health**: Intergy and Prime Suite support\n- **Custom Systems**: API-based integration for custom EHRs",
+                "citationId": "blogs_ehr_integration_guide.md_8"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "- **eClinicalWorks**: Cloud-based EHR integration\n- **athenahealth**: Cloud-based practice management\n- **Greenway Health**: Intergy and Prime Suite support\n- **Custom Systems**: API-based integration for custom EHRs",
+                "citationId": "blogs_ehr_integration_guide.md_8"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.581259727478027,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch09",
+        "kind": "paraphrase",
+        "query": "What did the January update say about recognition in a loud room?",
+        "expectedFiles": [
+          "ai_improvements_2024.md"
+        ],
+        "evidence": [
+          "40% improvement in noisy environments"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 2,
+            "evidenceRank": 3,
+            "evidencePassage": "### Enhanced Voice Recognition\n\n- **Medical Terminology Accuracy**: Improved from 92% to 96% for complex medical terms\n- **Multi-language Support**: Added support for Spanish medical terminology\n- **Background Noise Reduction**: 40% improvement in noisy environments\n- **Real-time Processing**: Reduced latency by 30%",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": false,
+                "file": "user_guide.md",
+                "rank": 1,
+                "text": "- **Accuracy**: 95%+ accuracy for medical terminology\n- **Languages**: Supports English, Spanish, and French\n- **Customization**: Adapts to individual speech patterns\n- **Real-time Processing**: Sub-second response times",
+                "citationId": "documentation_user_guide.md_4"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -8.869048118591309,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 3,
+            "evidenceRank": 3,
+            "evidencePassage": "### Enhanced Voice Recognition\n\n- **Medical Terminology Accuracy**: Improved from 92% to 96% for complex medical terms\n- **Multi-language Support**: Added support for Spanish medical terminology\n- **Background Noise Reduction**: 40% improvement in noisy environments\n- **Real-time Processing**: Reduced latency by 30%",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": false,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly",
+                "citationId": "forums_voice_recognition_accuracy.json_1"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -8.869048118591309,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch10",
+        "kind": "paraphrase",
+        "query": "How accurate were ICD-10 suggestions in the January product update?",
+        "expectedFiles": [
+          "ai_improvements_2024.md"
+        ],
+        "evidence": [
+          "coding suggestion accuracy to 89%"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **ICD-10 Accuracy**: Increased coding suggestion accuracy to 89%\n- **CPT Code Integration**: Added CPT code suggestions for procedures\n- **Confidence Scoring**: New confidence scores for all suggestions\n- **Learning Algorithm**: System learns from user corrections",
+            "abstained": false,
+            "intent": "FEATURE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "- **ICD-10 Accuracy**: Increased coding suggestion accuracy to 89%\n- **CPT Code Integration**: Added CPT code suggestions for procedures\n- **Confidence Scoring**: New confidence scores for all suggestions\n- **Learning Algorithm**: System learns from user corrections",
+                "citationId": "blogs_ai_improvements_2024.md_10"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "- **ICD-10 Accuracy**: Increased coding suggestion accuracy to 89%\n- **CPT Code Integration**: Added CPT code suggestions for procedures\n- **Confidence Scoring**: New confidence scores for all suggestions\n- **Learning Algorithm**: System learns from user corrections",
+                "citationId": "blogs_ai_improvements_2024.md_10"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 3.2478699684143066,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **ICD-10 Accuracy**: Increased coding suggestion accuracy to 89%\n- **CPT Code Integration**: Added CPT code suggestions for procedures\n- **Confidence Scoring**: New confidence scores for all suggestions\n- **Learning Algorithm**: System learns from user corrections",
+            "abstained": false,
+            "intent": "FEATURE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "- **ICD-10 Accuracy**: Increased coding suggestion accuracy to 89%\n- **CPT Code Integration**: Added CPT code suggestions for procedures\n- **Confidence Scoring**: New confidence scores for all suggestions\n- **Learning Algorithm**: System learns from user corrections",
+                "citationId": "blogs_ai_improvements_2024.md_10"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "ai_improvements_2024.md",
+                "rank": 1,
+                "text": "- **ICD-10 Accuracy**: Increased coding suggestion accuracy to 89%\n- **CPT Code Integration**: Added CPT code suggestions for procedures\n- **Confidence Scoring**: New confidence scores for all suggestions\n- **Learning Algorithm**: System learns from user corrections",
+                "citationId": "blogs_ai_improvements_2024.md_10"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 3.2478699684143066,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch11",
+        "kind": "paraphrase",
+        "query": "What two flags should a session cookie carry in the security guide?",
+        "expectedFiles": [
+          "security_best_practices.md"
+        ],
+        "evidence": [
+          "HttpOnly and Secure flags"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "user_guide.md",
+              "hipaa_compliance.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **Session Timeout**: Automatic logout after inactivity\n- **Concurrent Sessions**: Limit simultaneous logins\n- **Session Monitoring**: Real-time session tracking\n- **Secure Cookies**: HttpOnly and Secure flags",
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "- **Session Timeout**: Automatic logout after inactivity\n- **Concurrent Sessions**: Limit simultaneous logins\n- **Session Monitoring**: Real-time session tracking\n- **Secure Cookies**: HttpOnly and Secure flags",
+                "citationId": "blogs_security_best_practices.md_28"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -0.8668531775474548,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "user_guide.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "- **Session Timeout**: Automatic logout after inactivity\n- **Concurrent Sessions**: Limit simultaneous logins\n- **Session Monitoring**: Real-time session tracking\n- **Secure Cookies**: HttpOnly and Secure flags",
+            "abstained": false,
+            "intent": "COMPLIANCE",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "- **Session Timeout**: Automatic logout after inactivity\n- **Concurrent Sessions**: Limit simultaneous logins\n- **Session Monitoring**: Real-time session tracking\n- **Secure Cookies**: HttpOnly and Secure flags",
+                "citationId": "blogs_security_best_practices.md_28"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -0.7528472542762756,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch12",
+        "kind": "exact-token",
+        "query": "In the sample monitoring configuration, which tool is assigned to real_time_alerts?",
+        "expectedFiles": [
+          "security_best_practices.md"
+        ],
+        "evidence": [
+          "real_time_alerts",
+          "PagerDuty"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "# Monitoring Configuration\n\nmonitoring:\n  log_aggregation: \"ELK Stack\"\n  real_time_alerts: \"PagerDuty\"\n  metrics_collection: \"Prometheus\"\n  dashboard: \"Grafana\"\n```",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "monitoring:\n  log_aggregation: \"ELK Stack\"\n  real_time_alerts: \"PagerDuty\"\n  metrics_collection: \"Prometheus\"\n  dashboard: \"Grafana\"\n```",
+                "citationId": "blogs_security_best_practices.md_56"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "monitoring:\n  log_aggregation: \"ELK Stack\"\n  real_time_alerts: \"PagerDuty\"\n  metrics_collection: \"Prometheus\"\n  dashboard: \"Grafana\"\n```",
+                "citationId": "blogs_security_best_practices.md_56"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.224448204040527,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md",
+              "hipaa_compliance.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "# Monitoring Configuration\n\nmonitoring:\n  log_aggregation: \"ELK Stack\"\n  real_time_alerts: \"PagerDuty\"\n  metrics_collection: \"Prometheus\"\n  dashboard: \"Grafana\"\n```",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "monitoring:\n  log_aggregation: \"ELK Stack\"\n  real_time_alerts: \"PagerDuty\"\n  metrics_collection: \"Prometheus\"\n  dashboard: \"Grafana\"\n```",
+                "citationId": "blogs_security_best_practices.md_56"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "monitoring:\n  log_aggregation: \"ELK Stack\"\n  real_time_alerts: \"PagerDuty\"\n  metrics_collection: \"Prometheus\"\n  dashboard: \"Grafana\"\n```",
+                "citationId": "blogs_security_best_practices.md_56"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 4.267082691192627,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch13",
+        "kind": "paraphrase",
+        "query": "Which connector update did support recommend to the user whose Epic installation stopped syncing?",
+        "expectedFiles": [
+          "epic_integration_issues.json"
+        ],
+        "evidence": [
+          "connector to version 2.1.3"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from IT_Support_Mike]\nDr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel.",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from IT_Support_Mike]\nDr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel.",
+                "citationId": "forums_epic_integration_issues.json_2"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from IT_Support_Mike]\nDr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel.",
+                "citationId": "forums_epic_integration_issues.json_2"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.793572187423706,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ehr_integration_guide.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from IT_Support_Mike]\nDr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel.",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from IT_Support_Mike]\nDr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel.",
+                "citationId": "forums_epic_integration_issues.json_2"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from IT_Support_Mike]\nDr. Chen, this is a known issue with Epic 2023.1. The fix is to update your ContextRoute connector to version 2.1.3. You can download it from the admin panel.",
+                "citationId": "forums_epic_integration_issues.json_2"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.9278435707092285,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch14",
+        "kind": "paraphrase",
+        "query": "How fast did syncing become for the forum poster who installed the connector update?",
+        "expectedFiles": [
+          "epic_integration_issues.json"
+        ],
+        "evidence": [
+          "from 30 seconds to under 5 seconds"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "ai_improvements_2024.md",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Dr. James Wilson]\nI had the same issue. After updating the connector, everything works perfectly. The sync time improved from 30 seconds to under 5 seconds.",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from Dr. James Wilson]\nI had the same issue. After updating the connector, everything works perfectly. The sync time improved from 30 seconds to under 5 seconds.",
+                "citationId": "forums_epic_integration_issues.json_3"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from Dr. James Wilson]\nI had the same issue. After updating the connector, everything works perfectly. The sync time improved from 30 seconds to under 5 seconds.",
+                "citationId": "forums_epic_integration_issues.json_3"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 2.210312843322754,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "epic_integration_issues.json",
+              "epic_integration_issues.json",
+              "voice_recognition_accuracy.json",
+              "epic_integration_issues.json",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Dr. James Wilson]\nI had the same issue. After updating the connector, everything works perfectly. The sync time improved from 30 seconds to under 5 seconds.",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from Dr. James Wilson]\nI had the same issue. After updating the connector, everything works perfectly. The sync time improved from 30 seconds to under 5 seconds.",
+                "citationId": "forums_epic_integration_issues.json_3"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "epic_integration_issues.json",
+                "rank": 1,
+                "text": "[Reply from Dr. James Wilson]\nI had the same issue. After updating the connector, everything works perfectly. The sync time improved from 30 seconds to under 5 seconds.",
+                "citationId": "forums_epic_integration_issues.json_3"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 1.8207125663757324,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch15",
+        "kind": "exact-token",
+        "query": "At what confidence percentage does Dr. Patricia Lee always review a suggested code manually?",
+        "expectedFiles": [
+          "coding_suggestions_workflow.json"
+        ],
+        "evidence": [
+          "<70% I always review manually"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Dr. Patricia Lee]\nI use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually.",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Patricia Lee]\nI use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually.",
+                "citationId": "forums_coding_suggestions_workflow.json_5"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Patricia Lee]\nI use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually.",
+                "citationId": "forums_coding_suggestions_workflow.json_5"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 8.559508323669434,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "security_best_practices.md",
+              "coding_suggestions_workflow.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Dr. Patricia Lee]\nI use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually.",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Patricia Lee]\nI use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually.",
+                "citationId": "forums_coding_suggestions_workflow.json_5"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Patricia Lee]\nI use the confidence scores to prioritize my review. Codes with >90% confidence I usually accept, <70% I always review manually.",
+                "citationId": "forums_coding_suggestions_workflow.json_5"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 8.559508323669434,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch16",
+        "kind": "paraphrase",
+        "query": "What did the coding specialist suggest checking before accepting a recommended diagnosis code?",
+        "expectedFiles": [
+          "coding_suggestions_workflow.json"
+        ],
+        "evidence": [
+          "review the clinical context before accepting codes"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Coding_Specialist_Amy]\nYour workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances.",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Coding_Specialist_Amy]\nYour workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances.",
+                "citationId": "forums_coding_suggestions_workflow.json_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Coding_Specialist_Amy]\nYour workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances.",
+                "citationId": "forums_coding_suggestions_workflow.json_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.743531227111816,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Coding_Specialist_Amy]\nYour workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances.",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Coding_Specialist_Amy]\nYour workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances.",
+                "citationId": "forums_coding_suggestions_workflow.json_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "coding_suggestions_workflow.json",
+                "rank": 1,
+                "text": "[Reply from Coding_Specialist_Amy]\nYour workflow is solid! I'd suggest adding a step to review the clinical context before accepting codes. The AI is good but sometimes misses nuances.",
+                "citationId": "forums_coding_suggestions_workflow.json_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 5.587951183319092,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch17",
+        "kind": "paraphrase",
+        "query": "What helped the doctor get department-specific abbreviations recognized during dictation?",
+        "expectedFiles": [
+          "voice_recognition_accuracy.json"
+        ],
+        "evidence": [
+          "custom vocabulary feature",
+          "department-specific terms and abbreviations"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "user_guide.md",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+                "citationId": "forums_voice_recognition_accuracy.json_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+                "citationId": "forums_voice_recognition_accuracy.json_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 0.19285127520561218,
+              "accepted": true
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "ai_improvements_2024.md",
+              "coding_suggestions_workflow.json",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+                "citationId": "forums_voice_recognition_accuracy.json_4"
+              },
+              "crossEncoder": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Dr. Michael Thompson]\nGreat tips! I'd add that using the custom vocabulary feature really helps. I added all our department-specific terms and abbreviations.",
+                "citationId": "forums_voice_recognition_accuracy.json_4"
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": 0.18969514966011047,
+              "accepted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "ch18",
+        "kind": "paraphrase",
+        "query": "How frequently does the nurse practitioner recalibrate the voice system?",
+        "expectedFiles": [
+          "voice_recognition_accuracy.json"
+        ],
+        "evidence": [
+          "I do this monthly"
+        ],
+        "results": {
+          "weighted": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 1,
+            "evidencePassage": "3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": true,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone",
+                "citationId": "forums_voice_recognition_accuracy.json_2"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -3.5459909439086914,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "epic_integration_issues.json"
+            ],
+            "sourceRank": 1,
+            "evidenceRank": 2,
+            "evidencePassage": "3. **Use consistent medical terminology** - The system learns your preferred terms\n4. **Regular recalibration** - I do this monthly and it helps maintain accuracy\n5. **Good microphone setup** - Invest in a quality headset microphone",
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": false,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Reply from Admin_Sarah]\nThe system also learns from corrections. Make sure to correct any mistakes immediately - this helps improve future accuracy.",
+                "citationId": "forums_voice_recognition_accuracy.json_5"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": false,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -3.3579063415527344,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch19",
+        "kind": "unsupported",
+        "query": "What is the monthly price in dollars for the Professional API plan?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "api_reference.md",
+              "ehr_integration_guide.md",
+              "user_guide.md",
+              "user_guide.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_13"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -7.306279182434082,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "api_reference.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "user_guide.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "api_reference.md",
+                "rank": 1,
+                "text": "- **Free Tier**: 100 requests/hour\n- **Professional**: 1,000 requests/hour  \n- **Enterprise**: 10,000 requests/hour",
+                "citationId": "documentation_api_reference.md_13"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -7.273795127868652,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch20",
+        "kind": "unsupported",
+        "query": "How many days exactly are patient recordings kept before automatic purging?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "hipaa_compliance.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "- Test individual API endpoints\n- Validate data format and structure\n- Verify error handling and responses\n- Check performance and response times",
+                "citationId": "blogs_ehr_integration_guide.md_31"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -6.451935291290283,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "ehr_integration_guide.md",
+              "hipaa_compliance.md",
+              "security_best_practices.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "ehr_integration_guide.md",
+                "rank": 1,
+                "text": "- Test individual API endpoints\n- Validate data format and structure\n- Verify error handling and responses\n- Check performance and response times",
+                "citationId": "blogs_ehr_integration_guide.md_31"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -6.432765483856201,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch21",
+        "kind": "unsupported",
+        "query": "Which specific firmware version should I flash on my headset for ContextRoute?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "epic_integration_issues.json",
+              "ai_improvements_2024.md",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -2.5877630710601807,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "coding_suggestions_workflow.json",
+              "epic_integration_issues.json",
+              "voice_recognition_accuracy.json",
+              "ai_improvements_2024.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "TROUBLESHOOTING",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "[Thread: Voice Recognition Accuracy Tips]\nI've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+                "citationId": "forums_voice_recognition_accuracy.json_0"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -2.7470052242279053,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch22",
+        "kind": "unsupported",
+        "query": "Does ContextRoute offer a native plugin for the dental software Dentrix Ascend?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "ai_improvements_2024.md",
+              "ehr_integration_guide.md",
+              "api_reference.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.",
+                "citationId": "documentation_hipaa_compliance.md_0"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -6.8292951583862305,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "hipaa_compliance.md",
+              "hipaa_compliance.md",
+              "api_reference.md",
+              "ai_improvements_2024.md",
+              "epic_integration_issues.json"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "hipaa_compliance.md",
+                "rank": 1,
+                "text": "ContextRoute AI Assistant is designed with HIPAA compliance as a core architectural principle. This document outlines our security measures, data handling practices, and compliance certifications.",
+                "citationId": "documentation_hipaa_compliance.md_0"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -6.917122840881348,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch23",
+        "kind": "unsupported",
+        "query": "What is the coldest planet in our solar system?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": true,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": null,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": true,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": null,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch24",
+        "kind": "unsupported",
+        "query": "How long should a sourdough loaf cool before slicing?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "security_best_practices.md",
+              "ehr_integration_guide.md",
+              "voice_recognition_accuracy.json"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "security_best_practices.md",
+                "rank": 1,
+                "text": "iptables -A INPUT -j DROP\n```",
+                "citationId": "blogs_security_best_practices.md_40"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -11.26458740234375,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [
+              "voice_recognition_accuracy.json",
+              "security_best_practices.md",
+              "security_best_practices.md",
+              "voice_recognition_accuracy.json",
+              "security_best_practices.md"
+            ],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": false,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": true,
+                "evidenceMatched": null,
+                "file": "voice_recognition_accuracy.json",
+                "rank": 1,
+                "text": "1. **Complete the voice training in a quiet environment** - This is crucial for good baseline accuracy\n2. **Speak clearly and at normal pace** - Don't rush or speak too slowly",
+                "citationId": "forums_voice_recognition_accuracy.json_1"
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": -11.338702201843262,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch25",
+        "kind": "unsupported",
+        "query": "What torque should I use when tightening a bicycle stem bolt?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": true,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": null,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": true,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": null,
+              "accepted": false
+            }
+          }
+        }
+      },
+      {
+        "id": "ch26",
+        "kind": "unsupported",
+        "query": "Who composed the orchestral suite The Planets?",
+        "expectedFiles": [],
+        "evidence": [],
+        "results": {
+          "weighted": {
+            "files": [],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": true,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": null,
+              "accepted": false
+            }
+          },
+          "rrf": {
+            "files": [],
+            "sourceRank": null,
+            "evidenceRank": null,
+            "evidencePassage": null,
+            "abstained": true,
+            "intent": "GENERAL",
+            "answerSelection": {
+              "ungated": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              },
+              "crossEncoder": {
+                "answered": false,
+                "evidenceMatched": null,
+                "file": null,
+                "rank": null,
+                "text": null,
+                "citationId": null
+              }
+            },
+            "answerGate": {
+              "threshold": 0.0,
+              "best_logit": null,
+              "accepted": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

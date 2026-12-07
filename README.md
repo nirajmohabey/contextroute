@@ -2,6 +2,32 @@
 
 > **Evaluation-driven multi-source RAG system** for technical support.
 
+[Open the live retrieval playground](https://contextroute.vercel.app/) · [Browse the corpus](https://contextroute.vercel.app/#corpus) · [Explore the evaluation](https://contextroute.vercel.app/#evaluation)
+
+ContextRoute searches 257 passages from nine fictional support files. The website, native API and CLI support weighted hybrid retrieval and reciprocal rank fusion (RRF). Both combine MiniLM and BM25 with intent-based source boosts. Each hosted result exposes a passage ID, signal ranks and score breakdown. The public service runs both models locally within its Vercel functions, without an external model API or visitor credentials.
+
+### Evidence and answers
+
+The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question alongside the source title and candidate passage. It selects a verbatim excerpt when the strongest candidate clears a fixed relevance threshold (raw logit ≥ 0). The excerpt links to its passage. Otherwise, the service withholds the answer and lets visitors inspect any related passages. The native project also supports optional completion-model generation and cross-encoder reranking.
+
+| Frozen evaluation | Weighted | RRF |
+| --- | ---: | ---: |
+| Expected source in top five, original 16 | 16/16 | 16/16 |
+| Expected evidence in top five, 18 new answerable questions | 17/18 | 17/18 |
+| Evidence MRR, new answerable questions | 0.9074 | 0.8426 |
+| Evidence-matching quoted answers, new answerable questions | 14/18 | 14/18 |
+| Answers withheld on eight unsupported questions | 8/8 | 8/8 |
+
+Weighted fusion remains the default because it ranked the expected evidence earlier on the new questions. The answer selector withheld four answerable cases as well. Without it, weighted retrieval displayed an answer on all 18 positives, including 16 that contained the labeled evidence, and on five of eight unsupported questions. These are results on a small synthetic corpus. The [versioned report](demo/public/retrieval-benchmark.json) contains both strategies' per-question outcomes and the [challenge labels](evaluation/passage_challenge.v1.json).
+
+### Running and integrating
+
+- **Website.** Use `vercel dev` from `demo/` with Python 3.12. Vercel uses `demo/` as the project root.
+- **Hosted API.** Send `{"query":"Rate limits on the API","strategy":"rrf"}` to `POST /api/query`. The optional strategy defaults to `weighted`. A nullable `answer` contains the exact excerpt and citation ID.
+- **MCP.** Connect a Streamable HTTP client to `https://contextroute.vercel.app/api/mcp`. Call `search_support` and pass a returned `chunk_id` to `get_passage`. Both operations are read-only.
+- **Native engine.** Run `python app.py --strategy rrf` or send the same strategy field to the native `POST /query` endpoint.
+- **Verification.** Install `demo/requirements.txt` in a Python 3.12 environment. From the repository root run `python demo/tools/test_search.py`, `python demo/tools/test_agent_access.py` and `python -m evaluation.benchmark_demo`. Pass the live MCP URL to the agent-access test to check a deployment.
+
 ## What this system demonstrates
 
 - **Multi-source retrieval under one index** — documentation, forums, and blogs indexed together while respecting different source authority.
@@ -64,7 +90,7 @@ data/{documentation,forums,blogs}
 2. Embed with `sentence-transformers/all-MiniLM-L6-v2`.
 3. Retrieve `initial_pool_multiplier × top_k` candidates; score = hybrid (if enabled) + additive intent boosts.
 4. Optionally rerank top pool with `cross-encoder/ms-marco-MiniLM-L-6-v2` (normalized scores + α).
-5. Generate with citations; without `OPENAI_API_KEY`, responses are **structured summaries** of retrieved passages (retrieval path unchanged).
+5. Generate with citations. If no API key is configured or the provider returns no usable completion, show retrieved passages and report `model_used` as `retrieval-only` in the response and trace.
 
 ## Reranking (behavior vs evaluation)
 
@@ -76,7 +102,7 @@ data/{documentation,forums,blogs}
 | No rerank | — | 0.9375 | 1.0 |
 | Rerank | 0.3 | 0.9375 | 1.0 |
 | Rerank | 0.5 | 0.875 | 1.0 |
-| Rerank | 0.7 | 0.8333 | 1.0 |
+| Rerank | 0.7 | 0.8438 | 1.0 |
 
 **Interpretation:** Hit@5 is uninformative when it saturates (16 queries, ~257 chunks). **MRR** differentiates modes. High α over-trusts an out-of-domain CE and reorders good hybrid results.
 
@@ -88,7 +114,7 @@ data/{documentation,forums,blogs}
 
 **How to read the numbers:** Metrics are **for relative comparison** of retrieval configurations on this fixed synthetic set (e.g. rerank vs no rerank, α). They are **not** estimates of production accuracy, user satisfaction, or generalization. Re-run after changing models or data; HF/torch versions can shift scores slightly.
 
-**Latest run aligned with `rerank_sweep.json`:** intent 16/16; Hit@5 = 1.0 for no-rerank and α=0.3; MRR = 0.9375 for both.
+The November 29, 2026 CPU run used PyTorch 2.1.2, sentence-transformers 3.4.1, and FAISS 1.13.2. All 16 queries matched their expected intent. An expected source appeared in the top five for every query at all four settings.
 
 ## Failure analysis
 

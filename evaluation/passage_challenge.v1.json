@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "description": "Source-grounded challenge questions authored against the fixed synthetic documents before evaluating either ranking strategy. All evidence fragments must appear together in a displayed passage from a labeled file. Unsupported cases expect an empty result list.",
+  "items": [
+    {
+      "id": "ch01",
+      "kind": "paraphrase",
+      "query": "How long does the initial voice calibration take for someone setting up an account?",
+      "expectedFiles": [
+        "user_guide.md"
+      ],
+      "evidence": [
+        "5-minute voice calibration"
+      ]
+    },
+    {
+      "id": "ch02",
+      "kind": "exact-token",
+      "query": "Which command in the API reference removes a saved /v1/transcriptions/{id} record?",
+      "expectedFiles": [
+        "api_reference.md"
+      ],
+      "evidence": [
+        "DELETE",
+        "/v1/transcriptions/{id}",
+        "Delete transcription"
+      ]
+    },
+    {
+      "id": "ch03",
+      "kind": "paraphrase",
+      "query": "We subscribe to the Professional API plan. How many calls are allowed each hour?",
+      "expectedFiles": [
+        "api_reference.md"
+      ],
+      "evidence": [
+        "Professional",
+        "1,000 requests/hour"
+      ]
+    },
+    {
+      "id": "ch04",
+      "kind": "exact-token",
+      "query": "What HTTP method does /v1/ehr/test expect?",
+      "expectedFiles": [
+        "api_reference.md"
+      ],
+      "evidence": [
+        "POST",
+        "/v1/ehr/test",
+        "Test EHR integration"
+      ]
+    },
+    {
+      "id": "ch05",
+      "kind": "paraphrase",
+      "query": "According to the HIPAA guide, how frequently are access rights reviewed?",
+      "expectedFiles": [
+        "hipaa_compliance.md"
+      ],
+      "evidence": [
+        "Monthly access reviews"
+      ]
+    },
+    {
+      "id": "ch06",
+      "kind": "paraphrase",
+      "query": "How often does the HIPAA guide say business associate agreements get reviewed?",
+      "expectedFiles": [
+        "hipaa_compliance.md"
+      ],
+      "evidence": [
+        "Annual agreement reviews"
+      ]
+    },
+    {
+      "id": "ch07",
+      "kind": "exact-token",
+      "query": "Our integration posts a medical_record_number. Which patient field is it mapped to?",
+      "expectedFiles": [
+        "ehr_integration_guide.md"
+      ],
+      "evidence": [
+        "medical_record_number",
+        "patient.mrn"
+      ]
+    },
+    {
+      "id": "ch08",
+      "kind": "exact-token",
+      "query": "Which Greenway Health products are supported by the integration guide?",
+      "expectedFiles": [
+        "ehr_integration_guide.md"
+      ],
+      "evidence": [
+        "Intergy and Prime Suite"
+      ]
+    },
+    {
+      "id": "ch09",
+      "kind": "paraphrase",
+      "query": "What did the January update say about recognition in a loud room?",
+      "expectedFiles": [
+        "ai_improvements_2024.md"
+      ],
+      "evidence": [
+        "40% improvement in noisy environments"
+      ]
+    },
+    {
+      "id": "ch10",
+      "kind": "paraphrase",
+      "query": "How accurate were ICD-10 suggestions in the January product update?",
+      "expectedFiles": [
+        "ai_improvements_2024.md"
+      ],
+      "evidence": [
+        "coding suggestion accuracy to 89%"
+      ]
+    },
+    {
+      "id": "ch11",
+      "kind": "paraphrase",
+      "query": "What two flags should a session cookie carry in the security guide?",
+      "expectedFiles": [
+        "security_best_practices.md"
+      ],
+      "evidence": [
+        "HttpOnly and Secure flags"
+      ]
+    },
+    {
+      "id": "ch12",
+      "kind": "exact-token",
+      "query": "In the sample monitoring configuration, which tool is assigned to real_time_alerts?",
+      "expectedFiles": [
+        "security_best_practices.md"
+      ],
+      "evidence": [
+        "real_time_alerts",
+        "PagerDuty"
+      ]
+    },
+    {
+      "id": "ch13",
+      "kind": "paraphrase",
+      "query": "Which connector update did support recommend to the user whose Epic installation stopped syncing?",
+      "expectedFiles": [
+        "epic_integration_issues.json"
+      ],
+      "evidence": [
+        "connector to version 2.1.3"
+      ]
+    },
+    {
+      "id": "ch14",
+      "kind": "paraphrase",
+      "query": "How fast did syncing become for the forum poster who installed the connector update?",
+      "expectedFiles": [
+        "epic_integration_issues.json"
+      ],
+      "evidence": [
+        "from 30 seconds to under 5 seconds"
+      ]
+    },
+    {
+      "id": "ch15",
+      "kind": "exact-token",
+      "query": "At what confidence percentage does Dr. Patricia Lee always review a suggested code manually?",
+      "expectedFiles": [
+        "coding_suggestions_workflow.json"
+      ],
+      "evidence": [
+        "<70% I always review manually"
+      ]
+    },
+    {
+      "id": "ch16",
+      "kind": "paraphrase",
+      "query": "What did the coding specialist suggest checking before accepting a recommended diagnosis code?",
+      "expectedFiles": [
+        "coding_suggestions_workflow.json"
+      ],
+      "evidence": [
+        "review the clinical context before accepting codes"
+      ]
+    },
+    {
+      "id": "ch17",
+      "kind": "paraphrase",
+      "query": "What helped the doctor get department-specific abbreviations recognized during dictation?",
+      "expectedFiles": [
+        "voice_recognition_accuracy.json"
+      ],
+      "evidence": [
+        "custom vocabulary feature",
+        "department-specific terms and abbreviations"
+      ]
+    },
+    {
+      "id": "ch18",
+      "kind": "paraphrase",
+      "query": "How frequently does the nurse practitioner recalibrate the voice system?",
+      "expectedFiles": [
+        "voice_recognition_accuracy.json"
+      ],
+      "evidence": [
+        "I do this monthly"
+      ]
+    },
+    {
+      "id": "ch19",
+      "kind": "unsupported",
+      "query": "What is the monthly price in dollars for the Professional API plan?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch20",
+      "kind": "unsupported",
+      "query": "How many days exactly are patient recordings kept before automatic purging?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch21",
+      "kind": "unsupported",
+      "query": "Which specific firmware version should I flash on my headset for ContextRoute?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch22",
+      "kind": "unsupported",
+      "query": "Does ContextRoute offer a native plugin for the dental software Dentrix Ascend?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch23",
+      "kind": "unsupported",
+      "query": "What is the coldest planet in our solar system?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch24",
+      "kind": "unsupported",
+      "query": "How long should a sourdough loaf cool before slicing?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch25",
+      "kind": "unsupported",
+      "query": "What torque should I use when tightening a bicycle stem bolt?",
+      "expectedFiles": [],
+      "evidence": []
+    },
+    {
+      "id": "ch26",
+      "kind": "unsupported",
+      "query": "Who composed the orchestral suite The Planets?",
+      "expectedFiles": [],
+      "evidence": []
+    }
+  ]
+}

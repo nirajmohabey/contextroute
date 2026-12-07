@@ -1,0 +1,132 @@
+{
+  "documents": [
+    {
+      "file": "data/documentation/api_reference.md",
+      "category": "documentation",
+      "title": "ContextRoute API Reference",
+      "heading": "Transcription",
+      "excerpt": [
+        "• POST /v1/transcribe - Convert speech to text",
+        "• GET /v1/transcriptions/{id} - Retrieve transcription",
+        "• DELETE /v1/transcriptions/{id} - Delete transcription"
+      ]
+    },
+    {
+      "file": "data/documentation/hipaa_compliance.md",
+      "category": "documentation",
+      "title": "HIPAA Compliance Guide for ContextRoute AI Assistant",
+      "heading": "Workforce Training",
+      "excerpt": [
+        "• HIPAA Training: Mandatory for all employees",
+        "• Background Checks: Comprehensive screening process",
+        "• Access Controls: Role-based access management"
+      ]
+    },
+    {
+      "file": "data/documentation/user_guide.md",
+      "category": "documentation",
+      "title": "ContextRoute AI Assistant - User Guide",
+      "heading": "Integration Capabilities",
+      "excerpt": [
+        "• EHR Integration: Seamless connection with Epic, Cerner, Allscripts",
+        "• API Access: RESTful API for custom integrations",
+        "• HL7 FHIR: Full compliance with healthcare data standards",
+        "• Single Sign-On: Enterprise authentication support"
+      ]
+    },
+    {
+      "file": "data/forums/coding_suggestions_workflow.json",
+      "category": "forums",
+      "title": "Best Practices for Coding Suggestions",
+      "heading": "Opening post",
+      "excerpt": [
+        "I've been experimenting with ContextRoute's AI coding suggestions feature. It's quite impressive - it suggests ICD-10 codes based on my dictation. However, I want to make sure I'm using it correctly. What's the best workflow?",
+        "Currently I:\n1. Dictate the clinical note\n2. Review the AI-generated coding suggestions\n3. Accept/modify/reject each suggestion\n4. Final review before submitting",
+        "Is this the right approach? Any tips for improving the accuracy of coding suggestions?"
+      ]
+    },
+    {
+      "file": "data/forums/epic_integration_issues.json",
+      "category": "forums",
+      "title": "Epic Integration Troubleshooting",
+      "heading": "Opening post",
+      "excerpt": [
+        "I've been having issues with ContextRoute integration with Epic. The voice recognition works great, but sometimes the data doesn't sync properly to Epic. Has anyone else experienced this? I'm using Epic MyChart version 2023.1. Any suggestions for troubleshooting?"
+      ]
+    },
+    {
+      "file": "data/forums/voice_recognition_accuracy.json",
+      "category": "forums",
+      "title": "Voice Recognition Accuracy Tips",
+      "heading": "Opening post",
+      "excerpt": [
+        "I've been using ContextRoute for 3 months now and my voice recognition accuracy has improved from 85% to 95%. Here are some tips that really helped me:",
+        "1. Complete the voice training in a quiet environment - This is crucial for good baseline accuracy\n2. Speak clearly and at normal pace - Don't rush or speak too slowly\n3. Use consistent medical terminology - The system learns your preferred terms\n4. Regular recalibration - I do this monthly and it helps maintain accuracy\n5. Good microphone setup - Invest in a quality headset microphone",
+        "Has anyone else found additional tips that improved their accuracy?"
+      ]
+    },
+    {
+      "file": "data/blogs/ai_improvements_2024.md",
+      "category": "blogs",
+      "title": "ContextRoute AI Improvements - January 2024 Update",
+      "heading": "Enhanced Voice Recognition",
+      "excerpt": [
+        "• Medical Terminology Accuracy: Improved from 92% to 96% for complex medical terms",
+        "• Multi-language Support: Added support for Spanish medical terminology",
+        "• Background Noise Reduction: 40% improvement in noisy environments",
+        "• Real-time Processing: Reduced latency by 30%"
+      ]
+    },
+    {
+      "file": "data/blogs/ehr_integration_guide.md",
+      "category": "blogs",
+      "title": "Complete Guide to EHR Integration with ContextRoute",
+      "heading": "Primary Integrations",
+      "excerpt": [
+        "• Epic MyChart: Full integration with Epic's FHIR API",
+        "• Cerner Millennium: Complete Cerner PowerChart integration",
+        "• Allscripts: Professional EHR and Sunrise integration",
+        "• NextGen: Ambulatory and inpatient EHR support"
+      ]
+    },
+    {
+      "file": "data/blogs/security_best_practices.md",
+      "category": "blogs",
+      "title": "Security Best Practices for Healthcare AI Systems",
+      "heading": "HIPAA Compliance",
+      "excerpt": [
+        "• Administrative Safeguards: Security policies, workforce training, access management",
+        "• Physical Safeguards: Facility access controls, workstation security, device controls",
+        "• Technical Safeguards: Access control, audit controls, integrity controls, transmission security"
+      ]
+    }
+  ],
+  "questions": 16,
+  "intentsMatched": 16,
+  "sweep": [
+    {
+      "mode": "no_rerank",
+      "alpha": null,
+      "mrr": 0.9375,
+      "hit_at_5": 1
+    },
+    {
+      "mode": "rerank",
+      "alpha": 0.3,
+      "mrr": 0.9375,
+      "hit_at_5": 1
+    },
+    {
+      "mode": "rerank",
+      "alpha": 0.5,
+      "mrr": 0.875,
+      "hit_at_5": 1
+    },
+    {
+      "mode": "rerank",
+      "alpha": 0.7,
+      "mrr": 0.8438,
+      "hit_at_5": 1
+    }
+  ]
+}
