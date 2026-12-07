@@ -1,4 +1,4 @@
-const snapshot = 'https://github.com/nirajmohabey/contextroute/blob/9e9dee0452a2c43d75b6aad043a5ecd0fbcd8703/';
+export const snapshot = 'https://github.com/nirajmohabey/contextroute/blob/9e9dee0452a2c43d75b6aad043a5ecd0fbcd8703/';
 const categories = { all: 'All sources', documentation: 'Documentation', forums: 'Forums', blogs: 'Blogs' };
 const types = { documentation: 'Documentation', forums: 'Forum', blogs: 'Blog' };
 let referenceData;

@@ -1,5 +1,5 @@
 import './schematic.js';
-import {showReference} from './reference.js';
+import {showReference,snapshot} from './reference.js';
 
 const $ = id => document.getElementById(id);
 const names = {documentation:'Documentation', forums:'Forum', blogs:'Engineering blog'};
@@ -75,7 +75,7 @@ function passage(item,index,strategy,version) {
   }
   if(Object.hasOwn(names,item.type) && Object.hasOwn(prettyFileNames,item.file)){
     const link = el('a','source-file','Read '+item.file+' on GitHub');
-    link.href='https://github.com/nirajmohabey/contextroute/blob/main/data/'+item.type+'/'+encodeURIComponent(item.file);
+    link.href=snapshot+'data/'+item.type+'/'+encodeURIComponent(item.file);
     body.append(link);
   }
   details.append(summary,body);
