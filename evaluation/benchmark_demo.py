@@ -220,17 +220,25 @@ def main():
     parser.add_argument("--output", type=Path, default=REPORT)
     parser.add_argument("--check-against", type=Path, help="Verify frozen quality results, excluding machine timings.")
     args = parser.parse_args()
+    baseline = json.loads(args.check_against.read_text(encoding="utf-8")) if args.check_against else None
     report = build_report()
-    if args.check_against:
-        baseline = json.loads(args.check_against.read_text(encoding="utf-8"))
+    if baseline is not None and args.output.resolve() == args.check_against.resolve():
+        raise SystemExit("Write the observed report to a different path than its frozen baseline.")
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if baseline is not None:
+        mismatches = []
         for key in ("datasets", "k", "corpusVersion", "passageCount", "assetSha256"):
             if report[key] != baseline[key]:
-                raise SystemExit(f"The frozen benchmark changed: {key}")
+                mismatches.append(f"{key}: expected {baseline[key]}, observed {report[key]}")
         for strategy in STRATEGIES:
             for group in ("original", "challenge"):
-                if report["strategies"][strategy][group] != baseline["strategies"][strategy][group]:
-                    raise SystemExit(f"The frozen quality results changed: {strategy}/{group}")
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                expected = baseline["strategies"][strategy][group]
+                observed = report["strategies"][strategy][group]
+                for metric in sorted(expected.keys() | observed.keys()):
+                    if expected.get(metric) != observed.get(metric):
+                        mismatches.append(f"{strategy}/{group}/{metric}: expected {expected.get(metric)}, observed {observed.get(metric)}")
+        if mismatches:
+            raise SystemExit("Frozen benchmark differences:\n" + "\n".join(mismatches))
     print(json.dumps(report["strategies"], indent=2))
 
 

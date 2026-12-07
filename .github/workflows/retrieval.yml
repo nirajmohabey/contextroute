@@ -30,6 +30,15 @@ jobs:
         run: python -m evaluation.benchmark_demo --output /tmp/context-route-benchmark.json --check-against demo/public/retrieval-benchmark.json
       - name: Record and read back a two-turn citation trace
         run: python -m evaluation.trace_retrieval --benchmark /tmp/context-route-benchmark.json --output /tmp/context-route-trace.json
+      - name: Keep the runner's measured results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-verification
+          path: |
+            /tmp/context-route-benchmark.json
+            /tmp/context-route-trace.json
+          if-no-files-found: ignore
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 12
