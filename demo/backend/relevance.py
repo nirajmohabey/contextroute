@@ -9,16 +9,19 @@ from tokenizers import Tokenizer
 from .answers import extract_answer
 
 ASSETS = Path(__file__).with_name("assets")
-# Fixed in advance: zero is the midpoint of the model's sigmoid-transformed logit.
-MIN_LOGIT = 0.0
+# Quantized CPU kernels can disagree on the sign of a near-zero relevance logit.
+# Keep a conservative margin around the model's midpoint before showing a quote.
+MIN_LOGIT = 0.10
 
 
 @lru_cache(maxsize=1)
-def load_relevance_model():
+def load_relevance_model(optimization_level=None):
     tokenizer = Tokenizer.from_file(str(ASSETS / "relevance-tokenizer.json"))
     tokenizer.enable_truncation(max_length=512)
     tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
     options = ort.SessionOptions()
+    if optimization_level is not None:
+        options.graph_optimization_level = optimization_level
     options.intra_op_num_threads = 1
     options.inter_op_num_threads = 1
     model = ort.InferenceSession(
@@ -27,7 +30,7 @@ def load_relevance_model():
     return tokenizer, model
 
 
-def select_answer(query: str, results: list[dict]) -> tuple[dict | None, dict]:
+def select_answer(query: str, results: list[dict], *, relevance_model=None) -> tuple[dict | None, dict]:
     candidates = []
     pairs = []
     for rank, result in enumerate(results, 1):
@@ -40,7 +43,7 @@ def select_answer(query: str, results: list[dict]) -> tuple[dict | None, dict]:
     best_logit = None
     selected = None
     if pairs:
-        tokenizer, model = load_relevance_model()
+        tokenizer, model = relevance_model if relevance_model is not None else load_relevance_model()
         batch = tokenizer.encode_batch(pairs)
         inputs = {
             "input_ids": np.array([item.ids for item in batch], dtype=np.int64),

@@ -93,7 +93,7 @@ class SearchTests(unittest.TestCase):
                     self.assertIn(quota, answer["text"])
         empty = search("zzqxzzqx")
         self.assertIsNone(empty["answer"])
-        self.assertEqual(empty["answer_gate"], {"threshold": 0.0, "best_logit": None, "accepted": False})
+        self.assertEqual(empty["answer_gate"], {"threshold": 0.10, "best_logit": None, "accepted": False})
 
     def test_http(self):
         with TestClient(app) as client:

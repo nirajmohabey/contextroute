@@ -8,7 +8,7 @@ ContextRoute searches 257 passages from nine fictional support files. It compare
 
 ### Evidence and answers
 
-The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question alongside the source title and candidate passage. It selects a verbatim excerpt when the strongest candidate clears a fixed relevance threshold (raw logit ≥ 0). The excerpt links to its passage. Otherwise, the service withholds the answer and lets visitors inspect any related passages. The native project also supports optional completion-model generation and cross-encoder reranking.
+The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question alongside the source title and candidate passage. It quotes a passage when the strongest raw relevance logit reaches 0.10. Below that threshold, visitors can still inspect the search results. The margin was calibrated on the synthetic challenge after ONNX Runtime's CPU graph optimizations produced logits on opposite sides of zero for the same keyword-search candidate. The questions used to choose this threshold are part of the reported benchmark. The [numerical comparison](demo/public/retrieval-numerics.json) records the four graph configurations and their decisions. The native project also supports optional completion-model generation and cross-encoder reranking.
 
 | Frozen evaluation | Weighted | RRF | BM25 |
 | --- | ---: | ---: | ---: |

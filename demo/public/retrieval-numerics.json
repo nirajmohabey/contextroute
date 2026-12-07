@@ -1,0 +1,45 @@
+{
+  "onnxruntime": "1.22.1",
+  "provider": "CPUExecutionProvider",
+  "threshold": 0.1,
+  "corpusVersion": "8f729ed9eeea22f40533492089b92fd9899dbb0e9b090412643d0f66fd556f9f",
+  "method": "Replayed the same 42 questions and top-five passage IDs from each of the three observed rankings. Checked the exact citation, verbatim excerpt and abstention decision for every case against the default-profile benchmark.",
+  "profiles": {
+    "ORT_DISABLE_ALL": {
+      "checked": 126,
+      "calibrationCase": {
+        "caseId": "ch17",
+        "strategy": "lexical",
+        "bestLogit": 0.012658361345529556,
+        "accepted": false
+      }
+    },
+    "ORT_ENABLE_BASIC": {
+      "checked": 126,
+      "calibrationCase": {
+        "caseId": "ch17",
+        "strategy": "lexical",
+        "bestLogit": 0.012658361345529556,
+        "accepted": false
+      }
+    },
+    "ORT_ENABLE_EXTENDED": {
+      "checked": 126,
+      "calibrationCase": {
+        "caseId": "ch17",
+        "strategy": "lexical",
+        "bestLogit": -0.006883792579174042,
+        "accepted": false
+      }
+    },
+    "ORT_ENABLE_ALL": {
+      "checked": 126,
+      "calibrationCase": {
+        "caseId": "ch17",
+        "strategy": "lexical",
+        "bestLogit": -0.006883792579174042,
+        "accepted": false
+      }
+    }
+  }
+}
