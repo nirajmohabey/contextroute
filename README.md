@@ -2,6 +2,36 @@
 
 > **Evaluation-driven multi-source RAG system** for technical support.
 
+[Open the live retrieval playground](https://contextroute.vercel.app/) · [Search report and Databricks replay](https://contextroute.vercel.app/retrieval) · [Browse the corpus](https://contextroute.vercel.app/#corpus) · [Explore the evaluation](https://contextroute.vercel.app/#evaluation)
+
+ContextRoute searches 257 passages from nine fictional support files. It compares BM25 keyword search with weighted hybrid retrieval and reciprocal rank fusion (RRF). The two hybrid methods combine MiniLM and BM25 with intent-based source boosts. The public app serves new questions with bundled models. Every search identifies the corpus version so a reader or agent can reopen the exact quoted passage.
+
+### Evidence and answers
+
+The website returns up to five ranked passages. A separate MS MARCO cross-encoder reads each question alongside the source title and candidate passage. It quotes a passage when the strongest raw relevance logit reaches 0.10. Below that threshold, visitors can still inspect the search results. The margin was calibrated on the synthetic challenge after ONNX Runtime's CPU graph optimizations produced logits on opposite sides of zero for the same keyword-search candidate. The questions used to choose this threshold are part of the reported benchmark. The [numerical comparison](demo/public/retrieval-numerics.json) records the four graph configurations and their decisions. The native project also supports optional completion-model generation and cross-encoder reranking.
+
+| Frozen evaluation | Weighted | RRF | BM25 |
+| --- | ---: | ---: | ---: |
+| Expected source in top five, original 16 | 16/16 | 16/16 | 16/16 |
+| Expected evidence in top five, 18 answerable challenge questions | 17/18 | 17/18 | 16/18 |
+| Evidence MRR, answerable challenge questions | 0.9074 | 0.8426 | 0.8102 |
+| Quotes containing the labeled evidence | 14/18 | 14/18 | 13/18 |
+| Answers withheld on eight unsupported questions | 8/8 | 8/8 | 8/8 |
+
+Weighted fusion remains the default because it ranked the expected evidence earlier on the challenge questions. Its answer selector withheld four answerable cases as well. Without that selector, weighted retrieval displayed an answer on all 18 positives, including 16 that contained the labeled evidence, and on five of eight unsupported questions. See the [per-question outcomes and warm p95 latency](demo/public/retrieval-benchmark.json), the [challenge labels](evaluation/passage_challenge.v1.json) and the [two-turn MLflow trace](demo/public/retrieval-trace.json).
+
+### Running and integrating
+
+Run `docker compose up --build --wait` from the repository root, then open [the local playground](http://127.0.0.1:8000). From another terminal, run `python demo/tools/check_release.py http://127.0.0.1:8000` to exercise all three rankings, citation lookup and the managed replay. Stop it with `docker compose down`. The image bundles its models and corpus. Running it needs no platform account, API key, card or trial.
+
+- **Website and delivery.** Vercel builds the existing ContextRoute project from `demo/`. Pull requests run the native tests, retrieval benchmark and Docker HTTP/MCP checks in GitHub Actions. Vercel builds a preview from the feature branch and deploys merges to `main` to the production domain. [Release checks](https://github.com/nirajmohabey/contextroute/actions/workflows/retrieval.yml)
+- **Hosted API.** Send `{"query":"Rate limits on the API","strategy":"rrf"}` to `POST /api/query`. The optional strategy defaults to `weighted`. A nullable `answer` contains the exact excerpt and citation ID.
+- **Citation lookup.** Request `GET /api/query?chunk_id=ID&corpus_version=VERSION` using values returned by a search. A missing passage or stale version returns 404.
+- **Databricks.** AI Search and exact cosine search in SQL each answered all 42 searches over the same 257 vectors in Free Edition. Both returned the same five passage IDs in the same order on every question. The verifier checked all 210 AI Search passages against the app and independently reproduced SQL scores. The report replays both rankings and opens their source passages. [AI Search results](demo/public/databricks-retrieval.json) · [SQL results](demo/public/databricks-sql-retrieval.json) · [Free Edition reproduction steps](databricks/README.md)
+- **MCP.** Connect a Streamable HTTP client to `https://contextroute.vercel.app/api/mcp`. Call `search_support` and pass a returned `chunk_id` to `get_passage`. Both operations are read-only.
+- **Native engine.** Run `python app.py --strategy rrf` or send the same strategy field to the native `POST /query` endpoint.
+- **Verification.** Install `demo/requirements.txt` in a Python 3.12 environment. From the repository root run `python demo/tools/test_search.py`, `python demo/tools/test_agent_access.py` and `python -m evaluation.benchmark_demo`. Pass the live MCP URL to the agent-access test to check a deployment.
+
 ## What this system demonstrates
 
 - **Multi-source retrieval under one index** — documentation, forums, and blogs indexed together while respecting different source authority.
@@ -64,7 +94,7 @@ data/{documentation,forums,blogs}
 2. Embed with `sentence-transformers/all-MiniLM-L6-v2`.
 3. Retrieve `initial_pool_multiplier × top_k` candidates; score = hybrid (if enabled) + additive intent boosts.
 4. Optionally rerank top pool with `cross-encoder/ms-marco-MiniLM-L-6-v2` (normalized scores + α).
-5. Generate with citations; without `OPENAI_API_KEY`, responses are **structured summaries** of retrieved passages (retrieval path unchanged).
+5. Generate with citations. If no API key is configured or the provider returns no usable completion, show retrieved passages and report `model_used` as `retrieval-only` in the response and trace.
 
 ## Reranking (behavior vs evaluation)
 
@@ -76,7 +106,7 @@ data/{documentation,forums,blogs}
 | No rerank | — | 0.9375 | 1.0 |
 | Rerank | 0.3 | 0.9375 | 1.0 |
 | Rerank | 0.5 | 0.875 | 1.0 |
-| Rerank | 0.7 | 0.8333 | 1.0 |
+| Rerank | 0.7 | 0.8438 | 1.0 |
 
 **Interpretation:** Hit@5 is uninformative when it saturates (16 queries, ~257 chunks). **MRR** differentiates modes. High α over-trusts an out-of-domain CE and reorders good hybrid results.
 
@@ -88,7 +118,7 @@ data/{documentation,forums,blogs}
 
 **How to read the numbers:** Metrics are **for relative comparison** of retrieval configurations on this fixed synthetic set (e.g. rerank vs no rerank, α). They are **not** estimates of production accuracy, user satisfaction, or generalization. Re-run after changing models or data; HF/torch versions can shift scores slightly.
 
-**Latest run aligned with `rerank_sweep.json`:** intent 16/16; Hit@5 = 1.0 for no-rerank and α=0.3; MRR = 0.9375 for both.
+The November 29, 2026 CPU run used PyTorch 2.1.2, sentence-transformers 3.4.1, and FAISS 1.13.2. All 16 queries matched their expected intent. An expected source appeared in the top five for every query at all four settings.
 
 ## Failure analysis
 

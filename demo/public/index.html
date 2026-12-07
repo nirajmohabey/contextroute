@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191c1c">
+  <meta name="description" content="Explore ContextRoute, a technical support retrieval engine. Run a query, trace its source rankings, and inspect the evaluation.">
+  <meta property="og:title" content="ContextRoute · Retrieval playground">
+  <meta property="og:description" content="Search a technical support corpus and see the evidence behind every result.">
+  <title>Retrieval playground · ContextRoute</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/reference.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="wordmark" href="#playground" aria-label="ContextRoute home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>ContextRoute</a>
+      <nav aria-label="Main navigation">
+        <a href="#playground" data-view="playground" aria-current="page">Playground</a>
+        <a href="#corpus" data-view="corpus">Corpus</a>
+        <a href="#evaluation" data-view="evaluation">Evaluation</a>
+        <a href="/retrieval">Search report</a>
+      </nav>
+      <a class="repo" href="https://github.com/nirajmohabey/contextroute"><span aria-hidden="true" class="code-icon">〈/〉</span> GitHub</a>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <section id="playground">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="overline hero-kicker"><span aria-hidden="true"></span> Multi-source RAG</p>
+          <h1>Retrieval playground<span>.</span></h1>
+          <p class="intro">Ask a technical support question, read the cited passage, and compare keyword search with two hybrid rankings.</p>
+          <div class="hero-stats"><a href="#corpus"><b>9</b> source files</a><span></span><a href="#evaluation">Explore evaluation results</a></div>
+        </div>
+        <figure class="diagram" aria-label="Documentation, forums, and blogs feed a shared index that returns ranked passages.">
+          <canvas id="schematic" aria-hidden="true"></canvas>
+        </figure>
+      </div>
+      <div class="workbench">
+        <section class="query-panel panel">
+          <div class="panel-head"><span class="mini-icon terminal-icon" aria-hidden="true">›_</span><h2>Query console</h2></div>
+          <form id="query-form">
+            <label for="question">Support question</label>
+            <textarea id="question" rows="2" maxlength="500" required spellcheck="true">Rate limits on the API</textarea>
+            <div class="submit-row">
+              <div class="strategy-choice">
+                <label for="strategy">Retrieval strategy</label>
+                <select id="strategy" name="strategy"><option value="weighted">Weighted hybrid</option><option value="rrf">Reciprocal rank fusion</option><option value="lexical">BM25 keyword search</option></select>
+              </div>
+              <button class="primary" id="run" type="submit"><span class="play-icon" aria-hidden="true"></span><span>Run query</span></button>
+            </div>
+          </form>
+          <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+          <p id="error" class="error" role="alert" hidden></p>
+        </section>
+        <aside class="examples panel">
+          <div class="panel-head"><span class="mini-icon route-icon" aria-hidden="true">⑂</span><h2>Try an example</h2></div>
+          <button type="button" data-query="What are the HIPAA compliance features?"><span class="source-dot doc"></span><span>HIPAA compliance</span><span aria-hidden="true" class="example-arrow">↗</span></button>
+          <button type="button" data-query="Epic integration is not syncing data properly"><span class="source-dot forum"></span><span>Epic sync issues</span><span aria-hidden="true" class="example-arrow">↗</span></button>
+          <button type="button" data-query="What's new in the 2024 AI improvements?"><span class="source-dot blog"></span><span>Product updates</span><span aria-hidden="true" class="example-arrow">↗</span></button>
+        </aside>
+      </div>
+      <section id="results" class="results" aria-labelledby="result-title">
+        <section id="answer" class="answer-card" aria-labelledby="answer-title" hidden>
+          <h2 id="answer-title" tabindex="-1">Answer from source</h2>
+          <div id="answer-body"></div>
+        </section>
+        <div class="result-head"><h2 id="result-title" tabindex="-1">Ranked passages</h2><span id="result-meta" class="meta-label"></span></div>
+        <div id="result-body" class="result-body"><div class="result-empty"><span class="stack-icon" aria-hidden="true">≋</span><p>Run a query to inspect the passages and their scores.</p></div></div>
+      </section>
+    </section>
+    <section id="reference" hidden></section>
+  </main>
+  <footer class="wrap"><span class="footer-brand">ContextRoute</span><span>Synthetic technical support corpus</span><a href="https://github.com/nirajmohabey/contextroute#architecture">Architecture on GitHub</a></footer>
+</body>
+</html>

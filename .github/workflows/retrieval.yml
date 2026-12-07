@@ -1,0 +1,77 @@
+name: Retrieval checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            demo/requirements.txt
+            evaluation/requirements-tracing.txt
+      - run: python -m pip install -r demo/requirements.txt -r evaluation/requirements-tracing.txt
+      - run: python demo/tools/test_search.py
+      - run: python -m unittest discover -s tests -p 'test_benchmark_demo.py'
+      - run: python -m unittest discover -s tests -p 'test_corpus_revision.py'
+      - run: python databricks/check_receipt.py --sql
+      - run: python databricks/check_receipt.py
+      - run: python demo/tools/test_agent_access.py
+      - name: Compare three rankings on 42 fixed questions
+        run: python -m evaluation.benchmark_demo --output /tmp/context-route-benchmark.json --check-against demo/public/retrieval-benchmark.json
+      - name: Record and read back a two-turn citation trace
+        run: python -m evaluation.trace_retrieval --benchmark /tmp/context-route-benchmark.json --output /tmp/context-route-trace.json
+      - name: Compare citation decisions across CPU execution profiles
+        run: python -m evaluation.check_selector_profiles --benchmark demo/public/retrieval-benchmark.json --output /tmp/context-route-numerics.json
+      - name: Keep the runner's measured results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-verification
+          path: |
+            /tmp/context-route-benchmark.json
+            /tmp/context-route-trace.json
+            /tmp/context-route-numerics.json
+          if-no-files-found: ignore
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --detach --wait --wait-timeout 90
+      - run: python3 demo/tools/check_release.py http://127.0.0.1:8000
+      - name: Verify read-only MCP tools in the running image
+        run: docker compose exec -T playground python - http://127.0.0.1:8000/api/mcp < demo/tools/test_agent_access.py
+      - if: failure()
+        run: docker compose logs --tail=60
+      - if: always()
+        run: docker compose down --volumes
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements.txt
+      - run: |
+          python -m unittest discover -s tests -p test_fusion.py
+          python -m unittest discover -s tests -p test_response_mode.py
+          python -m unittest discover -s tests -p test_initialization.py

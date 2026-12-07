@@ -1,0 +1,23 @@
+.search-report {max-width: 1000px; padding-bottom: 2.5rem}
+.report-head {padding: clamp(2.5rem,6vw,5rem) 0 2.4rem}
+.report-head h1 {font-size: clamp(2.4rem,6vw,4.2rem); letter-spacing: -.055em; line-height: 1.06; max-width: 18ch; margin: 0 0 1rem}
+.report-head p,.search-report section>p {max-width: 76ch; line-height: 1.65}
+.search-report section {padding: 1.9rem 0 2.2rem; border-top: 1px solid var(--line)}
+.search-report h2 {font-size: clamp(1.45rem,4vw,2rem); letter-spacing: -.035em; margin: 0}
+.search-report a {text-underline-offset: .2em; color: var(--orange)}
+.report-links {display:flex; gap: .65rem 1.4rem; flex-wrap:wrap; font-size: .94rem}
+.search-report footer {border-top:1px solid var(--line); padding-top:1.25rem}
+.metrics table {width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size: .94rem}
+.metrics th,.metrics td {padding:.7rem .5rem; text-align:right; border-bottom:1px solid var(--line)}
+.metrics th:first-child {text-align:left}
+.metrics thead th {font-size:.82rem; color:var(--muted); vertical-align:bottom}
+.search-report label {display:block; font-weight:600; margin:1rem 0 .4rem}
+.search-report select {padding:.65rem; max-width:100%; width:100%; color:var(--ink); background:#fff; border:1px solid #8a948d; border-radius:4px}
+.report-note {font-size:.88rem; color:var(--muted)}
+.report-example {padding-left:1rem; border-left:3px solid var(--orange)}
+#managed-hits {padding:0; margin:1rem 0 1.5rem; list-style-position:inside}
+#managed-hits li {border-bottom:1px solid var(--line); padding:.6rem 0}
+#managed-hits details {display:inline}
+#managed-hits summary {display:inline; cursor:pointer; text-decoration:underline; text-underline-offset:.2em; overflow-wrap:anywhere}
+#managed-hits blockquote {border-left:2px solid var(--line); margin: .7rem 0; padding-left:1rem; white-space:pre-line; overflow-wrap:anywhere}
+@media(max-width:600px){.metrics thead th,.metrics td,.metrics th{font-size:.77rem;padding:.55rem .27rem}.mast nav{gap:clamp(8px,4vw,20px)}}

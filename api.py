@@ -11,7 +11,7 @@ import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -56,6 +56,7 @@ app = FastAPI(title="ContextRoute API", version="2.1.0", lifespan=lifespan)
 
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=8000)
+    strategy: Literal["weighted", "rrf", "lexical"] = "weighted"
 
 
 def _summarize_docs(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -65,6 +66,13 @@ def _summarize_docs(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             {
                 "source_file": d.get("source_file"),
                 "source_type": d.get("source_type"),
+                "chunk_id": d.get("chunk_id"),
+                "dense_rank": d.get("dense_rank"),
+                "lexical_rank": d.get("lexical_rank"),
+                "fusion_score": d.get("fusion_score"),
+                "rrf_raw": d.get("rrf_raw"),
+                "source_boost": d.get("source_boost"),
+                "weighted_score": d.get("weighted_score"),
                 "similarity_score": d.get("similarity_score"),
                 "bm25_score": d.get("bm25_score"),
                 "hybrid_retrieval_score": d.get("hybrid_retrieval_score"),
@@ -105,6 +113,7 @@ async def post_query(body: QueryRequest, request: Request) -> Any:
                     body.query.strip(),
                     "anonymous",
                     False,
+                    strategy=body.strategy,
                 ),
                 timeout=float(API_QUERY_TIMEOUT_SECONDS),
             )
@@ -114,6 +123,7 @@ async def post_query(body: QueryRequest, request: Request) -> Any:
                 body.query.strip(),
                 "anonymous",
                 False,
+                strategy=body.strategy,
             )
     except asyncio.TimeoutError:
         elapsed = time.monotonic() - t0
@@ -152,6 +162,7 @@ async def post_query(body: QueryRequest, request: Request) -> Any:
         return {
             "response": result.get("response", ""),
             "query_intent": result.get("query_intent"),
+            "strategy": body.strategy,
             "sources_used": result.get("sources_used", []),
             "processing_time": result.get("processing_time"),
             "model_used": result.get("model_used"),

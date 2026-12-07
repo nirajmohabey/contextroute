@@ -1,0 +1,10 @@
+*
+!demo/
+demo/*
+!demo/server.py
+!demo/requirements.txt
+!demo/backend/
+!demo/api/
+!demo/public/
+**/__pycache__/
+**/*.pyc

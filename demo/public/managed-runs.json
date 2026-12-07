@@ -1,0 +1,6 @@
+{
+  "runs": [
+    { "label": "Approximate neighbors · Databricks AI Search", "path": "/databricks-retrieval.json" },
+    { "label": "Exact cosine · Databricks SQL", "path": "/databricks-sql-retrieval.json" }
+  ]
+}

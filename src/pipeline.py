@@ -62,6 +62,8 @@ class ContextRouteRAG:
         contextroute_logger.logger.info("ContextRoute engine initialized")
 
     def initialize(self) -> bool:
+        if self.is_initialized:
+            return True
         try:
             contextroute_logger.logger.info("Starting RAG system initialization")
             t0 = time.time()
@@ -71,6 +73,9 @@ class ContextRouteRAG:
                 return False
             self._process_and_add_documents(documents)
             self.total_documents = sum(self.document_counts.values())
+            if not self.total_documents:
+                contextroute_logger.logger.error("No source files were indexed")
+                return False
             contextroute_logger.logger.info(
                 f"RAG system initialized in {time.time() - t0:.2f}s. "
                 f"Total source files: {self.total_documents}"
@@ -85,7 +90,6 @@ class ContextRouteRAG:
         documents: Dict[str, List[Any]] = {}
         try:
             documents["documentation"] = self.data_loader.load_documents(DOCUMENTATION_DIR, "md")
-            self.document_counts["documentation"] = len(documents["documentation"])
             contextroute_logger.logger.info(
                 f"Loaded {len(documents['documentation'])} documentation files"
             )
@@ -95,7 +99,6 @@ class ContextRouteRAG:
 
         try:
             documents["forums"] = self.data_loader.load_documents(FORUMS_DIR, "json")
-            self.document_counts["forums"] = len(documents["forums"])
             contextroute_logger.logger.info(f"Loaded {len(documents['forums'])} forum files")
         except Exception as e:
             contextroute_logger.logger.error(f"Error loading forums: {e}")
@@ -103,7 +106,6 @@ class ContextRouteRAG:
 
         try:
             documents["blogs"] = self.data_loader.load_documents(BLOGS_DIR, "md")
-            self.document_counts["blogs"] = len(documents["blogs"])
             contextroute_logger.logger.info(f"Loaded {len(documents['blogs'])} blog files")
         except Exception as e:
             contextroute_logger.logger.error(f"Error loading blogs: {e}")
@@ -122,15 +124,15 @@ class ContextRouteRAG:
                     fp = doc.metadata.get("file_path", "")
                     chunks = chunker.chunk_document(doc)
                     records = _chunks_to_records(chunks, source_type, fp)
-                    if records:
-                        self.retrieval_system.add_documents(records)
+                    if records and self.retrieval_system.add_documents(records):
+                        self.document_counts[source_type] += 1
                         total_chunks += len(records)
                 except Exception as e:
                     contextroute_logger.logger.error(f"Error processing {doc.metadata.get('file_path')}: {e}")
         contextroute_logger.logger.info(f"Indexed {total_chunks} chunks in vector store")
 
     def query(
-        self, question: str, user_id: str = "anonymous", verbose: bool = True
+        self, question: str, user_id: str = "anonymous", verbose: bool = True, strategy: str = "weighted"
     ) -> Dict[str, Any]:
         start_time = time.time()
 
@@ -151,6 +153,7 @@ class ContextRouteRAG:
                 question,
                 top_k=RETRIEVAL_CONFIG["top_k"],
                 use_reranking=None,
+                strategy=strategy,
             )
 
             if not retrieved_docs:
@@ -166,6 +169,7 @@ class ContextRouteRAG:
                     "processing_time": elapsed,
                     "total_documents": self.total_documents,
                     "query_intent": query_intent,
+                    "strategy": strategy,
                 }
 
             if verbose:
@@ -213,6 +217,7 @@ class ContextRouteRAG:
                 "total_documents": self.total_documents,
                 "query_intent": query_intent,
                 "structured_response": response_data.get("structured_response"),
+                "strategy": strategy,
             }
         except Exception as e:
             processing_time = time.time() - start_time

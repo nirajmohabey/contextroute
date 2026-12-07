@@ -12,6 +12,7 @@ from config import (
 from src.utils.logger import contextroute_logger
 
 from .embedding_model import EmbeddingModel
+from .fusion import validate_strategy
 from .reranker import Reranker
 from .vector_store import VectorStore
 
@@ -55,8 +56,11 @@ class RetrievalSystem:
         top_k: Optional[int] = None,
         use_reranking: Optional[bool] = None,
         rerank_alpha: Optional[float] = None,
+        strategy: str = "weighted",
     ) -> List[Dict[str, Any]]:
         start = time.time()
+        if strategy != "lexical":
+            validate_strategy(strategy)
         if top_k is None:
             top_k = RETRIEVAL_CONFIG["top_k"]
         if use_reranking is None:
@@ -71,17 +75,15 @@ class RetrievalSystem:
             intent = classify_query_intent(query)
             boosts = INTENT_SOURCE_BOOST.get(intent, INTENT_SOURCE_BOOST["GENERAL"])
 
-            query_embedding = self.embedding_model.encode_single(query)
             mult = RETRIEVAL_CONFIG.get("initial_pool_multiplier", 2)
             retrieve_k = max(top_k * mult, top_k)
-
-            initial_results = self.vector_store.search_with_source_boosting(
-                query_embedding,
-                retrieve_k,
-                source_boosts=boosts,
-                query_text=query,
-                default_boost=0.02,
-            )
+            if strategy == "lexical":
+                initial_results = self.vector_store.search_lexical(query, retrieve_k)
+            else:
+                initial_results = self.vector_store.search_with_source_boosting(
+                    self.embedding_model.encode_single(query), retrieve_k, source_boosts=boosts,
+                    query_text=query, default_boost=0.02, strategy=strategy,
+                )
 
             if not use_reranking:
                 elapsed = time.time() - start
