@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Search and retrieval report · ContextRoute</title>
+  <meta name="description" content="Compare retrieval methods on the same support questions and open the passages behind a recorded Databricks search.">
+  <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/retrieval.css">
+  <script type="module" src="/retrieval.js"></script>
+</head>
+<body>
+  <a href="#report" class="skip">Skip to report</a>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="wordmark" href="/"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>ContextRoute</a>
+    <nav aria-label="Main navigation"><a href="/">Playground</a><a href="/#corpus">Corpus</a><a href="/#evaluation">Evaluation</a><a href="/retrieval" aria-current="page">Search report</a></nav>
+    <a class="repo" href="https://github.com/nirajmohabey/contextroute">GitHub</a>
+  </div></header>
+  <main id="report" class="wrap search-report" tabindex="-1">
+    <header class="report-head"><h1>Search and retrieval report</h1>
+      <p>Can the search engine find the passage that supports an answer? Compare three rankings on the same support questions, then inspect the passages returned by Databricks.</p>
+      <a href="/">Ask your own question in the playground →</a>
+    </header>
+    <section aria-labelledby="local-heading"><h2 id="local-heading">Local retrieval results</h2>
+      <p id="coverage" role="status">Loading the recorded evaluation…</p>
+      <div class="metrics" id="metrics"></div>
+      <p class="report-note" id="timing"></p>
+      <p class="report-example" id="example"></p>
+      <div class="report-links"><a href="/#evaluation">Inspect individual evaluation cases</a><a href="/retrieval-benchmark.json">Benchmark data (JSON)</a><a href="/retrieval-trace.json">Two-turn MLflow citation trace</a></div>
+    </section>
+    <section aria-labelledby="managed-heading"><h2 id="managed-heading">Databricks search replay</h2>
+      <p id="managed-status" role="status">Loading the recorded managed run…</p>
+      <div id="managed" hidden>
+        <label for="managed-case">Recorded question</label>
+        <select id="managed-case"></select>
+        <p class="report-note" id="managed-detail"></p>
+        <ol id="managed-hits"></ol>
+        <div class="report-links"><a id="compare" href="/">Try this question in the live playground</a><a href="/databricks-retrieval.json">Managed run (JSON)</a></div>
+      </div>
+    </section>
+    <footer class="report-links"><a href="https://github.com/nirajmohabey/contextroute/releases/tag/retrieval-v3">Source and release evidence</a><a href="https://github.com/nirajmohabey/contextroute/actions/workflows/retrieval.yml">Docker and CI checks</a></footer>
+  </main>
+</body>
+</html>

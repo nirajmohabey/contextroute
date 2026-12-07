@@ -10,7 +10,7 @@ const prettyFileNames = {
   'epic_integration_issues.json':'Epic integration issues', 'voice_recognition_accuracy.json':'Voice recognition accuracy'
 };
 const dots = {documentation:'doc',forums:'forum',blogs:'blog'};
-const strategies = {weighted:'Weighted hybrid', rrf:'Reciprocal rank fusion'};
+const strategies = {weighted:'Weighted hybrid', rrf:'Reciprocal rank fusion', lexical:'BM25 keyword search'};
 function el(tag, className, content) {
   const node = document.createElement(tag);
   if(className) node.className = className;
@@ -42,7 +42,7 @@ function excerpt(text) {
   return quote;
 }
 
-function passage(item,index,strategy) {
+function passage(item,index,strategy,version) {
   const details = el('details','passage');
   details.id = 'passage-' + (index + 1);
   details.open = index === 0;
@@ -54,17 +54,25 @@ function passage(item,index,strategy) {
   const body = el('div','detail-body');
   body.append(excerpt(item.text));
   const scores = el('div','score-list');
-  const ranks = el('p','component-ranks','Dense rank ' + (item.dense_rank ?? '—') + ' · Lexical rank ' + (item.lexical_rank ?? 'no match'));
+  const ranks = el('p','component-ranks', strategy === 'lexical' ? 'Keyword rank ' + (index + 1) :
+    'Dense rank ' + (item.dense_rank ?? '—') + ' · Lexical rank ' + (item.lexical_rank ?? 'no match'));
   body.append(ranks);
-  if(strategy === 'rrf') {
+  if(strategy === 'lexical') {
+    scores.append(el('span','','BM25 score ' + number(item.bm25_raw)));
+  } else if(strategy === 'rrf') {
     if(Number.isFinite(item.rrf_raw)) scores.append(el('span','','Raw RRF ' + item.rrf_raw.toFixed(5)));
     scores.append(el('span','','Scaled fusion ' + number(item.fusion_score)));
   } else {
     scores.append(el('span','','Dense ' + number(item.dense)),el('span','','BM25 ' + number(item.bm25)),
       el('span','','Weighted blend ' + number(item.fusion_score)));
   }
-  scores.append(el('span','','Intent boost ' + number(item.boost)));
+  if (strategy !== 'lexical') scores.append(el('span','','Intent boost ' + number(item.boost)));
   body.append(scores);
+  if (version && item.chunk_id) {
+    const citation = el('a','source-file','Open cited passage · ' + item.chunk_id);
+    citation.href='/api/query?' + new URLSearchParams({chunk_id:item.chunk_id,corpus_version:version});
+    body.append(citation);
+  }
   if(Object.hasOwn(names,item.type) && Object.hasOwn(prettyFileNames,item.file)){
     const link = el('a','source-file','Read '+item.file+' on GitHub');
     link.href='https://github.com/nirajmohabey/contextroute/blob/main/data/'+item.type+'/'+encodeURIComponent(item.file);
@@ -114,12 +122,12 @@ function showResults(query,data) {
   duration.append(el('strong','',Math.round(data.elapsed_ms)+' ms'));
   trace.append(duration);
   body.replaceChildren(trace);
-  const passages = data.results.map((item,index) => passage(item,index,strategy));
+  const passages = data.results.map((item,index) => passage(item,index,strategy,data.corpus_version));
   showAnswer(data,passages);
   $('result-meta').textContent = data.results.length+' passages';
   if(data.results.length) {
     body.append(...passages);
-    const explanation = strategy === 'rrf'
+    const explanation = strategy === 'lexical' ? 'BM25 ranks passages by their matching terms. The answer selector then checks whether a retrieved passage supports a quotation.' : strategy === 'rrf'
       ? 'Reciprocal rank fusion adds 1 / (60 + rank) from dense retrieval and from BM25 when a keyword matches. The sum is scaled by 30.5 before adding the intent boost.'
       : 'Weighted hybrid combines 65% dense similarity with 35% BM25 keyword relevance, then adds a source boost based on the question’s intent.';
     body.append(el('p','score-note',explanation));
@@ -200,4 +208,6 @@ async function navigate(moveFocus=false) {
 }
 window.addEventListener('hashchange',()=>navigate(true));
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();});
+const initialQuestion=new URLSearchParams(location.search).get('q');
+if (initialQuestion && initialQuestion.length<=500) $('question').value=initialQuestion;
 navigate();

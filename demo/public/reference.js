@@ -111,15 +111,15 @@ function corpus(data, section) {
   filter();
 }
 
-const strategyNames = { weighted: 'Weighted hybrid', rrf: 'Reciprocal rank fusion' };
+const strategyNames = { weighted: 'Weighted hybrid', rrf: 'Reciprocal rank fusion', lexical: 'BM25 keyword search' };
 
 function comparison(report) {
   const section = el('section', 'ref-chart ref-comparison');
   const {original, challenge} = report.datasets;
   section.append(el('h2', '', 'Retrieval strategy comparison'),
-    el('p', 'ref-description', 'Both strategies searched the same collection. The original set has ' + original.count + ' source-labelled questions. The challenge adds ' + challenge.positiveCount + ' questions with passage-level evidence and ' + challenge.negativeCount + ' questions outside the corpus.'));
+    el('p', 'ref-description', 'All three strategies searched the same collection. The original set has ' + original.count + ' source-labelled questions. The challenge adds ' + challenge.positiveCount + ' questions with passage-level evidence and ' + challenge.negativeCount + ' questions outside the corpus.'));
   const table = el('table', 'ref-table ref-comparison-table');
-  const caption = el('caption', 'ref-sr', 'Weighted hybrid and reciprocal rank fusion benchmark results');
+  const caption = el('caption', 'ref-sr', 'Benchmark results for the three ranking strategies');
   const head = table.createTHead().insertRow();
   for (const label of ['Measure', ...Object.values(strategyNames)]) {
     const cell = el('th', '', label);
@@ -286,7 +286,7 @@ function answerComparison(report) {
 }
 
 function evaluation(data, report, section) {
-  section.append(intro('Retrieval evaluation', 'Compare weighted hybrid retrieval with reciprocal rank fusion. Inspect the labels and returned sources for each question in this fixed synthetic benchmark.'));
+  section.append(intro('Retrieval evaluation', 'Compare weighted hybrid, reciprocal rank fusion and BM25 keyword search. Inspect the labels and returned sources for each question in this fixed synthetic benchmark.'));
   section.append(comparison(report));
   if (report.strategies.weighted.challenge.answerSelection) section.append(answerComparison(report));
   section.append(caseExplorer(report));

@@ -18,7 +18,7 @@ from src.retrieval.fusion import STRATEGIES
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run ContextRoute retrieval examples.")
-    parser.add_argument("--strategy", choices=STRATEGIES, default="weighted")
+    parser.add_argument("--strategy", choices=(*STRATEGIES, "lexical"), default="weighted")
     args = parser.parse_args()
     print("ContextRoute")
     print("=" * 60)

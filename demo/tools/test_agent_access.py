@@ -18,10 +18,15 @@ async def verify(url: str) -> None:
             data = result.structured_content
             assert data["strategy"] == "rrf" and data["results"]
             answer = data["answer"]
-            source = await client.call_tool("get_passage", {"chunk_id": answer["citation_id"]})
+            source = await client.call_tool("get_passage", {"chunk_id": answer["citation_id"], "corpus_version": data["corpus_version"]})
             assert not source.is_error
             assert answer["text"] in source.structured_content["text"]
             assert source.structured_content["file"] == answer["file"]
+            assert source.structured_content["corpus_version"] == data["corpus_version"]
+            stale = await client.call_tool("get_passage", {"chunk_id": answer["citation_id"], "corpus_version": "0" * 64})
+            assert stale.is_error
+            lexical = await client.call_tool("search_support", {"query": "Rate limits on the API", "strategy": "lexical"})
+            assert not lexical.is_error and lexical.structured_content["strategy"] == "lexical"
             missing = await client.call_tool("get_passage", {"chunk_id": "missing-passage"})
             assert missing.is_error
             print(f"{mode}: tool discovery, ranked search, citation round-trip and unknown ID passed")

@@ -21,7 +21,7 @@ read_only = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempot
 
 @server.tool(annotations=read_only)
 def search_support(query: Annotated[str, Field(min_length=1, max_length=500)],
-                   strategy: Literal["weighted", "rrf"] = "weighted") -> dict[str, Any]:
+                   strategy: Literal["weighted", "rrf", "lexical"] = "weighted") -> dict[str, Any]:
     """Find supporting passages for a question, with scores, source IDs and a cited excerpt when available."""
     try:
         question = validate_query({"query": query})
@@ -31,11 +31,12 @@ def search_support(query: Annotated[str, Field(min_length=1, max_length=500)],
 
 
 @server.tool(annotations=read_only)
-def get_passage(chunk_id: Annotated[str, Field(min_length=1, max_length=180)]) -> dict[str, Any]:
-    """Read a passage by the exact chunk_id returned by search_support."""
-    passage = lookup_passage(chunk_id)
+def get_passage(chunk_id: Annotated[str, Field(min_length=1, max_length=180)],
+                corpus_version: Annotated[str, Field(pattern="^[a-f0-9]{64}$")] | None = None) -> dict[str, Any]:
+    """Read a passage by ID. Pass the search result's corpus_version to require the same revision."""
+    passage = lookup_passage(chunk_id, corpus_version)
     if passage is None:
-        raise ToolError("This passage ID does not exist in the support corpus.")
+        raise ToolError("This passage ID or corpus version is unavailable.")
     return passage
 
 

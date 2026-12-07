@@ -77,6 +77,12 @@ class VectorStore:
             results.append(doc)
         return results
 
+    def search_lexical(self, query_text: str, top_k: int) -> List[Dict[str, Any]]:
+        self._ensure_bm25()
+        return [{**self.documents[pos], "strategy": "lexical", "rank": rank,
+                 "lexical_rank": rank + 1, "bm25_score": score, "weighted_score": score}
+                for rank, (pos, score) in enumerate(self._bm25.ranked(query_text, top_k))]
+
     def search_hybrid(
         self,
         query_embedding: np.ndarray,

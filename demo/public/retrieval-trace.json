@@ -1,0 +1,30 @@
+{
+  "tracking": "local SQLite",
+  "mlflowVersion": "3.10.1",
+  "runId": "fbbc48d70f534ce5946f75a385b9b150",
+  "sessionId": "support-fbbc48d70f534ce5946f75a385b9b150",
+  "corpusVersion": "8f729ed9eeea22f40533492089b92fd9899dbb0e9b090412643d0f66fd556f9f",
+  "turns": [
+    {
+      "question": "What are the rate limits on the API?",
+      "tool": "search_support",
+      "citationId": "documentation_api_reference.md_12",
+      "traceId": "tr-5038c5cf72adfbc0d380849a3c58e20f",
+      "spans": [
+        "Support question",
+        "search_support"
+      ]
+    },
+    {
+      "question": "Show me the cited source for your previous answer.",
+      "tool": "get_passage",
+      "citationId": "documentation_api_reference.md_12",
+      "traceId": "tr-68e4a6ef6b4835a8b9877fd45c389155",
+      "spans": [
+        "Follow-up citation lookup",
+        "get_passage"
+      ]
+    }
+  ],
+  "readBack": true
+}

@@ -63,3 +63,7 @@ class BM25Index:
             return []
         q_terms = _tokenize(query)
         return [self._score_one_doc(int(i), q_terms) for i in indices]
+
+    def ranked(self, query: str, limit: int) -> list[tuple[int, float]]:
+        hits = ((pos, score) for pos, score in enumerate(self.scores(query)) if score > 0)
+        return sorted(hits, key=lambda hit: hit[1], reverse=True)[:limit]

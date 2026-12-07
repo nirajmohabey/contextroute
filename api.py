@@ -56,7 +56,7 @@ app = FastAPI(title="ContextRoute API", version="2.1.0", lifespan=lifespan)
 
 class QueryRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=8000)
-    strategy: Literal["weighted", "rrf"] = "weighted"
+    strategy: Literal["weighted", "rrf", "lexical"] = "weighted"
 
 
 def _summarize_docs(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

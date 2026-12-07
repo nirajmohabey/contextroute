@@ -1,17 +1,15 @@
 """Run with python demo/tools/test_search.py after installing demo/requirements.txt."""
 import hashlib
-import http.client
 import json
 import sys
-import threading
 import unittest
-from http.server import ThreadingHTTPServer
+from starlette.testclient import TestClient
 from pathlib import Path
 
 DEMO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DEMO))
 
-from api.query import handler  # noqa: E402
+from api.query import app  # noqa: E402
 from backend.search import ASSETS, get_passage, load_index, search, validate_query  # noqa: E402
 
 
@@ -98,10 +96,7 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(empty["answer_gate"], {"threshold": 0.0, "best_logit": None, "accepted": False})
 
     def test_http(self):
-        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
+        with TestClient(app) as client:
             for method, ctype, body, expected in [
                 ("POST", "application/json", '{"query":"Epic is not syncing"}', 200),
                 ("POST", "application/json", '{"query":"Epic is not syncing","strategy":"rrf"}', 200),
@@ -113,19 +108,9 @@ class SearchTests(unittest.TestCase):
                 ("POST", "application/json", "x" * 8193, 413),
             ]:
                 with self.subTest(method=method, expected=expected):
-                    conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
-                    try:
-                        conn.request(method, "/api/query", body, {"Content-Type": ctype})
-                        response = conn.getresponse()
-                        self.assertEqual(response.status, expected)
-                        payload = json.loads(response.read())
-                        self.assertIn("results" if expected == 200 else "error", payload)
-                    finally:
-                        conn.close()
-        finally:
-            server.shutdown()
-            server.server_close()
-            thread.join()
+                    response = client.request(method, "/api/query", content=body, headers={"Content-Type": ctype})
+                    self.assertEqual(response.status_code, expected)
+                    self.assertIn("results" if expected == 200 else "error", response.json())
 
 
 if __name__ == "__main__":

@@ -94,7 +94,7 @@
 .ref-case-labels p, .ref-case-outcome p { margin: 3px 0; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
 .ref-case-labels .ref-case-kind { margin: 4px 0 10px; font: .76rem var(--mono); }
 .ref-fragments { margin: 0; padding-left: 18px; font: .8rem/1.6 var(--mono); overflow-wrap: anywhere; }
-.ref-case-outcomes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+.ref-case-outcomes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 210px),1fr)); gap: 12px; margin-top: 18px; }
 .ref-case-outcome { background: #f6f6f1; border-radius: 6px; padding: 13px 16px; min-width: 0; }
 .ref-case-outcome h4 { margin: 0 0 6px; }
 .ref-case-retrieved { margin-top: 7px; font-size: .83rem; }

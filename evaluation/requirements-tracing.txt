@@ -1,0 +1,5 @@
+# Optional local MLflow tracking, separate from the web-serving image.
+mlflow-skinny==3.10.1
+SQLAlchemy==2.0.46
+alembic==1.18.4
+sqlparse==0.5.5

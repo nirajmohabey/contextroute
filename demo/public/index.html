@@ -22,6 +22,7 @@
         <a href="#playground" data-view="playground" aria-current="page">Playground</a>
         <a href="#corpus" data-view="corpus">Corpus</a>
         <a href="#evaluation" data-view="evaluation">Evaluation</a>
+        <a href="/retrieval">Search report</a>
       </nav>
       <a class="repo" href="https://github.com/nirajmohabey/contextroute"><span aria-hidden="true" class="code-icon">〈/〉</span> GitHub</a>
     </div>
@@ -32,7 +33,7 @@
         <div class="hero-copy">
           <p class="overline hero-kicker"><span aria-hidden="true"></span> Multi-source RAG</p>
           <h1>Retrieval playground<span>.</span></h1>
-          <p class="intro">Ask a technical support question, read the supporting passage, and compare how two retrieval strategies rank the evidence.</p>
+          <p class="intro">Ask a technical support question, read the cited passage, and compare keyword search with two hybrid rankings.</p>
           <div class="hero-stats"><a href="#corpus"><b>9</b> source files</a><span></span><a href="#evaluation">Explore evaluation results</a></div>
         </div>
         <figure class="diagram" aria-label="Documentation, forums, and blogs feed a shared index that returns ranked passages.">
@@ -48,7 +49,7 @@
             <div class="submit-row">
               <div class="strategy-choice">
                 <label for="strategy">Retrieval strategy</label>
-                <select id="strategy" name="strategy"><option value="weighted">Weighted hybrid</option><option value="rrf">Reciprocal rank fusion</option></select>
+                <select id="strategy" name="strategy"><option value="weighted">Weighted hybrid</option><option value="rrf">Reciprocal rank fusion</option><option value="lexical">BM25 keyword search</option></select>
               </div>
               <button class="primary" id="run" type="submit"><span class="play-icon" aria-hidden="true"></span><span>Run query</span></button>
             </div>

@@ -10,6 +10,16 @@ from src.retrieval.vector_store import VectorStore
 
 
 class FusionTests(unittest.TestCase):
+    def test_lexical_mode_scores_all_passages_by_words_only(self):
+        store = VectorStore(dimension=2)
+        docs = [{"content": text, "chunk_id": str(i)} for i, text in enumerate(("ethernet cable", "wireless adapter", "ethernet switch"))]
+        store.add_documents(docs, np.array([[0., 1.], [1., 0.], [0., 1.]], dtype=np.float32))
+        results = store.search_lexical("ethernet", 5)
+        self.assertEqual([row["chunk_id"] for row in results], ["0", "2"])
+        self.assertEqual([row["lexical_rank"] for row in results], [1, 2])
+        self.assertTrue(all(row["bm25_score"] > 0 and row["strategy"] == "lexical" for row in results))
+        self.assertEqual(store.search_lexical("unknown", 5), [])
+
     def test_shared_implementation_stays_in_sync(self):
         root = Path(__file__).resolve().parents[1]
         self.assertEqual(

@@ -5,6 +5,7 @@ Run from the repository root with python -m evaluation.benchmark_demo.
 import argparse
 import hashlib
 import json
+import math
 import sys
 from importlib.metadata import version
 from pathlib import Path
@@ -15,7 +16,7 @@ GOLD = ROOT / "evaluation" / "gold_set.json"
 CHALLENGE = ROOT / "evaluation" / "passage_challenge.v1.json"
 REPORT = DEMO / "public" / "retrieval-benchmark.json"
 K = 5
-STRATEGIES = ("weighted", "rrf")
+STRATEGIES = ("weighted", "rrf", "lexical")
 
 
 def normalized(text):
@@ -117,6 +118,7 @@ def summarize(cases, strategy):
     hits, mrr = ranking_metrics(original_results, "sourceRank")
     positives = [case["results"][strategy] for case in cases["challenge"] if case["kind"] != "unsupported"]
     negatives = [case["results"][strategy] for case in cases["challenge"] if case["kind"] == "unsupported"]
+    times = sorted(row["elapsedMs"] for row in [*original_results, *positives, *negatives])
     source_hits, source_mrr = ranking_metrics(positives, "sourceRank")
     evidence_hits, evidence_mrr = ranking_metrics(positives, "evidenceRank")
     abstained = sum(row["abstained"] for row in negatives)
@@ -132,6 +134,7 @@ def summarize(cases, strategy):
             "negativesAnswered": negatives_answered,
         }
     return {
+        "latencyMs": {"p95": times[math.ceil(0.95 * len(times)) - 1], "samples": len(times)},
         "original": {
             "count": len(original), "sourceHits": hits, "sourceMRR": mrr,
             "intentMatches": sum(case["results"][strategy]["intent"] == case["expectedIntent"] for case in original),
@@ -150,14 +153,19 @@ def build_report():
     sys.path.insert(0, str(DEMO))
     from backend.search import search
     from backend.answers import extract_answer
+    from backend.corpus import corpus_rows, corpus_version
 
     cases = load_cases()
+    for strategy in STRATEGIES:
+        search("Rate limits on the API", strategy=strategy)
     for group in cases.values():
         for case in group:
             case["results"] = {}
             for strategy in STRATEGIES:
                 response = search(case["query"], strategy=strategy)
                 outcome = score_case(case, response)
+                outcome["elapsedMs"] = response["elapsed_ms"]
+                outcome["passageIds"] = [row["chunk_id"] for row in response["results"]]
                 ranked = response["results"]
                 outcome["answerSelection"] = {
                     "ungated": score_answer(case, extract_answer(ranked), ranked),
@@ -169,7 +177,8 @@ def build_report():
     assets = DEMO / "backend" / "assets"
     asset_names = ("encoder.onnx", "vectors.npy", "index.json", "tokenizer.json", "relevance.onnx", "relevance-tokenizer.json")
     return {
-        "schemaVersion": 1, "k": K,
+        "schemaVersion": 2, "k": K, "corpusVersion": corpus_version(),
+        "passageCount": len(corpus_rows()),
         "datasets": {
             "original": {"count": len(cases["original"]), "sha256": text_digest(GOLD)},
             "challenge": {
@@ -190,8 +199,18 @@ def build_report():
             "abstention": "An unsupported question passes only when the engine returns zero results.",
             "answers": "The ungated extractor and deployed cross-encoder selector use the same ranked passages. An evidence-bearing answer must quote a displayed passage from a labeled source and contain every evidence fragment within the quote. Unsupported answer abstention counts no displayed answer, even if passages remain visible.",
             "scope": "One small synthetic corpus. Challenge questions and labels were written against its sources before testing the strategies. Original queries have source and intent labels only.",
+            "latency": "Warm single-process engine times in milliseconds, including the answer selector. One unmeasured search per strategy loads the models. Nearest-rank p95 over the 42 timed queries per strategy, without HTTP, model download or cold start.",
+            "lexical": "Okapi BM25 alone ranks the same indexed chunks, with no query embedding or source boost. All strategies use the same cross-encoder to decide which answer to display.",
         },
         "strategies": {strategy: summarize(cases, strategy) for strategy in STRATEGIES},
+        "weightedVsLexical": {
+            key: [
+                {"id": case["id"], "query": case["query"], "weightedRank": case["results"]["weighted"]["evidenceRank"],
+                 "lexicalRank": case["results"]["lexical"]["evidenceRank"]}
+                for case in cases["challenge"] if case["kind"] != "unsupported" and
+                (case["results"][better]["evidenceRank"] or K + 1) < (case["results"][other]["evidenceRank"] or K + 1)
+            ] for key, better, other in (("weightedEarlier", "weighted", "lexical"), ("lexicalEarlier", "lexical", "weighted"))
+        },
         "cases": cases,
     }
 
@@ -199,8 +218,18 @@ def build_report():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=REPORT)
+    parser.add_argument("--check-against", type=Path, help="Verify frozen quality results, excluding machine timings.")
     args = parser.parse_args()
     report = build_report()
+    if args.check_against:
+        baseline = json.loads(args.check_against.read_text(encoding="utf-8"))
+        for key in ("datasets", "k", "corpusVersion", "passageCount", "assetSha256"):
+            if report[key] != baseline[key]:
+                raise SystemExit(f"The frozen benchmark changed: {key}")
+        for strategy in STRATEGIES:
+            for group in ("original", "challenge"):
+                if report["strategies"][strategy][group] != baseline["strategies"][strategy][group]:
+                    raise SystemExit(f"The frozen quality results changed: {strategy}/{group}")
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report["strategies"], indent=2))
 
