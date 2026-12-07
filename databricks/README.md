@@ -6,7 +6,7 @@ The web app runs freeform searches using its bundled index. The public [Databric
 
 ## Repeat the managed run
 
-Use an existing account that you have independently confirmed is **Free Edition** in the workspace UI. A paid workspace can also have a 2X-Small warehouse. The command checks the host, warehouse size and free endpoint slot; those checks cannot determine the account's billing tier. Free Edition provides one search endpoint and one small SQL warehouse. Run the drill when the workspace's single pipeline slot is available. You need the official Databricks CLI authenticated with a named profile, Python 3.12 and the app's pinned demo dependencies. [Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) · [AI Search API](https://docs.databricks.com/api/vector-search/v1/index)
+Use an existing account that you have independently confirmed is **Free Edition** in the workspace UI. A paid workspace can also have a 2X-Small warehouse. The command checks the host, warehouse size and free endpoint slot. Confirm the billing tier separately in your account. Free Edition provides one search endpoint and one small SQL warehouse. Run the drill when the workspace's single pipeline slot is available. You need the official Databricks CLI authenticated with a named profile, Python 3.12 and the app's pinned demo dependencies. [Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) · [AI Search API](https://docs.databricks.com/api/vector-search/v1/index)
 
 From the repository root, install the demo dependencies in a virtual environment. Set the three shell variables to your Free Edition profile, workspace URL and existing warehouse ID.
 
