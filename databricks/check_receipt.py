@@ -49,6 +49,7 @@ def check_sql():
     import numpy as np
     from backend.search import encode_query
     report = json.loads((ROOT / "demo/public/databricks-sql-retrieval.json").read_text(encoding="utf-8"))
+    assert report["platform"] == "Databricks Free Edition"
     assert report["engine"] == "Databricks SQL" and report["query_type"] == "EXACT_COSINE"
     assert str(UUID(report["statement_id"])) == report["statement_id"]
     assert report["corpus_version"] == corpus_version()
@@ -65,6 +66,8 @@ def check_sql():
         scores = (vectors @ query) / (norms * np.linalg.norm(query))
         boundary = np.sort(scores)[-5]
         assert len(record["hits"]) == len({h["chunk_id"] for h in record["hits"]}) == report["top_k"] == 5
+        returned_scores = [hit["score"] for hit in record["hits"]]
+        assert returned_scores == sorted(returned_scores, reverse=True), f"Unordered SQL ranking for {case['id']}"
         match = False
         for hit in record["hits"]:
             i = positions[hit["chunk_id"]]

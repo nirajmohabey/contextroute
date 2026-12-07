@@ -23,4 +23,4 @@ To measure exact cosine search over the same Delta table while AI Search provisi
 
 For a shorter managed rerun, add `--sql-only` to the operator command. This path uses the existing warehouse, returns the exact SQL ranking and skips AI Search provisioning. It accepts the same `--query` option and removes its temporary source table when finished.
 
-Each run uses a unique name in `workspace.contextroute_search`. Its cleanup removes the temporary index, endpoint and source table. A warehouse that the command found stopped is stopped again. The empty project schema can be reused. Standard Docker and CI checks run against the bundled corpus and receipt without logging into Databricks.
+Each run uses a unique name in `workspace.contextroute_search`. Its cleanup removes the temporary index, endpoint and source table. A warehouse that the command found stopped is stopped again when idle. If another session has joined it, the existing auto-stop setting handles it. The empty project schema can be reused. Standard Docker and CI checks run against the bundled corpus and receipt without logging into Databricks.

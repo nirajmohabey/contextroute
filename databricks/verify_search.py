@@ -264,7 +264,9 @@ def run(args):
                 except Exception as exc:
                     errors.append(f"{label}: {exc}")
         if warehouse["state"] in {"STOPPED", "STOPPING"}:
-            ws.call("warehouses", "stop", args.warehouse_id, "--no-wait")
+            current = ws.call("warehouses", "get", args.warehouse_id)
+            if current["state"] == "RUNNING" and current.get("num_active_sessions") == 0:
+                ws.call("warehouses", "stop", args.warehouse_id, "--no-wait")
         if errors:
             raise RuntimeError(f"Cleanup failed for run {run_id}: " + "; ".join(errors))
     return make_receipt(run_id, native_ids, indexed, queries)

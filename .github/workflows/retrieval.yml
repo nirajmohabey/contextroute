@@ -25,6 +25,7 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_benchmark_demo.py'
       - run: python -m unittest discover -s tests -p 'test_corpus_revision.py'
       - run: python databricks/check_receipt.py --sql
+      - run: python databricks/check_receipt.py
       - run: python demo/tools/test_agent_access.py
       - name: Compare three rankings on 42 fixed questions
         run: python -m evaluation.benchmark_demo --output /tmp/context-route-benchmark.json --check-against demo/public/retrieval-benchmark.json

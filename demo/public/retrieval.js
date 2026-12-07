@@ -46,7 +46,7 @@ async function showBenchmark() {
   }
   return report;
 }
-function showHits(sample,version) {
+function showHits(sample,version,scoreLabel) {
   const match=sample.expected_match_in_top5 === undefined ? 'These passages were ranked by exact cosine similarity in the SQL warehouse.' : sample.expected_match_in_top5 === null
     ? 'This question has no labeled answer in the corpus. The nearest-neighbor search still returns passages.'
     : sample.expected_match_in_top5
@@ -58,6 +58,11 @@ function showHits(sample,version) {
   const results = sample.hits.map(hit=>{
     const item=element('li'), details=element('details'), summary=element('summary',hit.file+' · '+hit.chunk_id);
     details.append(summary);
+    if (Number.isFinite(hit.score)) {
+      const score = element('p',scoreLabel+' '+hit.score.toFixed(4));
+      score.className='report-note';
+      details.append(score);
+    }
     details.addEventListener('toggle',async()=>{
       if (!details.open || details.dataset.loaded) return;
       details.dataset.loaded='true';
@@ -79,19 +84,23 @@ async function showManaged(benchmark) {
   const reports=await Promise.all(runs.map(run=>json(run.path)));
   if(!runs.length || reports.some(report=>report.corpus_version!==benchmark.corpusVersion || !report.queries?.length)) throw new Error('Different corpus or empty run');
   const picker=get('managed-case'), engines=get('managed-engine');
+  const answerable=new Set(benchmark.cases.challenge.filter(item=>item.expectedFiles.length).map(item=>item.id));
   for(const run of runs) engines.add(new Option(run.label,run.path));
   get('engine-choice').hidden=runs.length<2;
   const initialCase=new URLSearchParams(location.search).get('case');
   const update=()=>{
     const report=reports[engines.selectedIndex];
-    showHits(report.queries[picker.selectedIndex],report.corpus_version);
+    const scoreLabel=report.query_type==='EXACT_COSINE' ? 'Cosine similarity' : 'Databricks AI Search score';
+    showHits(report.queries[picker.selectedIndex],report.corpus_version,scoreLabel);
   };
   const changeEngine=()=>{
     const report=reports[engines.selectedIndex], selected=picker.value || initialCase;
     picker.replaceChildren(...report.queries.map(sample=>new Option(sample.query,sample.id)));
     if(report.queries.some(sample=>sample.id===selected)) picker.value=selected;
+    const evidenceHits=report.queries.filter(sample=>answerable.has(sample.id) && sample.expected_match_in_top5).length;
     get('managed-status').textContent=report.engine+' returned results for '+report.queries.length+' questions over '+report.passage_count+
-      ' passages on '+report.recorded_at.slice(0,10)+'. These results were recorded in '+report.platform+'. Opening a citation reads the same version of the playground corpus.';
+      ' passages on '+report.recorded_at.slice(0,10)+' in '+report.platform+'. Its top five included the labeled evidence on '+
+      evidenceHits+' of '+answerable.size+' answerable challenge questions. Open a result to read its source and score.';
     get('managed-json').href=runs[engines.selectedIndex].path;
     update();
   };
