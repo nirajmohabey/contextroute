@@ -1,6 +1,14 @@
 import './schematic.js';
 import {showReference,snapshot} from './reference.js';
 
+// A blocked analytics script must not prevent search or navigation.
+const metrics = import('./demo-events.js')
+  .then(({startPortfolioDemoMetrics}) => startPortfolioDemoMetrics(window))
+  .catch(() => undefined);
+function recordAction(action) {
+  metrics.then(record => record?.(action));
+}
+
 const $ = id => document.getElementById(id);
 const names = {documentation:'Documentation', forums:'Forum', blogs:'Engineering blog'};
 const prettyFileNames = {
@@ -164,6 +172,7 @@ async function search() {
     input.setCustomValidity('Enter a question containing a letter or number.');
     input.reportValidity(); return;
   }
+  recordAction('run_query');
   pending?.abort();
   const request = new AbortController();
   pending = request;
@@ -208,9 +217,12 @@ document.querySelectorAll('[data-query]').forEach(button=>button.addEventListene
   $('question').setCustomValidity('');
   $('query-form').requestSubmit();
 }));
+let currentView;
 async function navigate(moveFocus=false) {
   const path=location.hash.slice(1);
   const view=['corpus','evaluation'].includes(path)?path:'playground';
+  if (currentView && view!==currentView && (!path || path===view)) recordAction(view);
+  currentView=view;
   $('playground').hidden=view!=='playground';$('reference').hidden=view==='playground';
   for(const link of document.querySelectorAll('[data-view]')) {
     if(link.dataset.view===view) link.setAttribute('aria-current','page');
