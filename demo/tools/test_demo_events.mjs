@@ -16,7 +16,7 @@ test('the approved frame receives one open before any actions and no free text',
   }};
   const stored = new Map();
   const record = startPortfolioDemoMetrics({
-    location:{origin}, navigator:{},
+    location:{origin, pathname:'/'}, navigator:{}, sessionStorage:{getItem:()=>null},
     localStorage:{getItem:key=>stored.get(key), setItem:(key,value)=>stored.set(key,value)},
     document:{
       referrer:portfolio + '/?private',
@@ -40,21 +40,41 @@ test('the approved frame receives one open before any actions and no free text',
   const clientId = stored.get('portfolio.demo.client');
   assert.match(clientId, /^[a-f0-9-]{36}$/);
   assert.deepEqual(messages, [
-    {channel, type:'open', clientId, fromPortfolio:true},
+    {channel, type:'open', clientId, path:'/', fromPortfolio:true, internal:false},
     {channel, type:'action', action:'corpus'},
     {channel, type:'action', action:'run_query'}
   ]);
 });
 
+test('report navigation uses a fixed path and accepts only report controls', () => {
+  const messages = [];
+  const frame = new EventTarget();
+  frame.contentWindow = {postMessage:message=>messages.push(message)};
+  const record = startPortfolioDemoMetrics({
+    location:{origin, pathname:'/retrieval', search:'?case=private'}, navigator:{},
+    sessionStorage:{getItem:()=>null}, localStorage:{getItem:()=>null, setItem(){}},
+    document:{referrer:origin+'/?q=private', createElement:()=>frame, body:{appendChild(){}}}
+  });
+  frame.dispatchEvent(new Event('load'));
+  for (const action of ['run_query','change_engine','select_case','open_passage','private']) record(action);
+  assert.equal(messages[0].path, '/retrieval');
+  assert.equal(messages[0].internal, true);
+  assert.equal(messages[0].fromPortfolio, false);
+  assert.deepEqual(messages.slice(1).map(m=>m.action), ['change_engine','select_case','open_passage']);
+  assert.doesNotMatch(JSON.stringify(messages), /private/);
+});
+
 test('previews and privacy preferences prevent tracking', () => {
   for (const overrides of [
-    {location:{origin:'https://preview.example'}},
+    {location:{origin:'https://preview.example', pathname:'/'}},
+    {location:{origin, pathname:'/unknown'}},
+    {sessionStorage:{getItem:()=>'1'}},
     {navigator:{doNotTrack:'1'}},
     {navigator:{globalPrivacyControl:true}},
     {localStorage:{getItem:key=>key==='portfolio.analytics.excluded' ? '1' : null, setItem(){}}},
     {localStorage:{getItem:()=>{throw new Error('Storage blocked');}}}
   ]) {
-    const browser = {location:{origin}, navigator:{}, localStorage:{getItem:()=>null, setItem(){}}, ...overrides};
+    const browser = {location:{origin, pathname:'/'}, navigator:{}, sessionStorage:{getItem:()=>null}, localStorage:{getItem:()=>null, setItem(){}}, ...overrides};
     assert.equal(startPortfolioDemoMetrics(browser), undefined);
   }
 });

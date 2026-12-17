@@ -2,8 +2,9 @@ import './schematic.js';
 import {showReference,snapshot} from './reference.js';
 
 // A blocked analytics script must not prevent search or navigation.
+const initialHash = location.hash;
 const metrics = import('./demo-events.js')
-  .then(({startPortfolioDemoMetrics}) => startPortfolioDemoMetrics(window))
+  .then(({startPortfolioDemoMetrics}) => startPortfolioDemoMetrics(window, initialHash))
   .catch(() => undefined);
 function recordAction(action) {
   metrics.then(record => record?.(action));

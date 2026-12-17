@@ -1,3 +1,11 @@
+const initialHash = location.hash;
+const metrics = import('./demo-events.js')
+  .then(({startPortfolioDemoMetrics}) => startPortfolioDemoMetrics(window, initialHash))
+  .catch(() => undefined);
+function recordAction(action) {
+  metrics.then(record => record?.(action));
+}
+
 const get = id => document.getElementById(id);
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -64,7 +72,9 @@ function showHits(sample,version,scoreLabel) {
       details.append(score);
     }
     details.addEventListener('toggle',async()=>{
-      if (!details.open || details.dataset.loaded) return;
+      if (!details.open) return;
+      recordAction('open_passage');
+      if (details.dataset.loaded) return;
       details.dataset.loaded='true';
       const quote=element('blockquote','Loading passage…'); details.append(quote);
       const url='/api/query?'+new URLSearchParams({chunk_id:hit.chunk_id,corpus_version:version});
@@ -104,7 +114,9 @@ async function showManaged(benchmark) {
     get('managed-json').href=runs[engines.selectedIndex].path;
     update();
   };
-  picker.addEventListener('change',update); engines.addEventListener('change',changeEngine); changeEngine();
+  picker.addEventListener('change',()=>{ update(); recordAction('select_case'); });
+  engines.addEventListener('change',()=>{ changeEngine(); recordAction('change_engine'); });
+  changeEngine();
   get('managed').hidden=false;
 }
 showBenchmark().then(report=>showManaged(report).catch(()=>{
