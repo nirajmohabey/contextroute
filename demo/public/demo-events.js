@@ -26,7 +26,11 @@ export function startPortfolioDemoMetrics(browser, initialHash = browser.locatio
 
   // Keep the Google tag isolated from questions, results and the playground URL.
   const frame = document.createElement('iframe');
-  frame.hidden = true;
+  // A zero-height viewport can trigger an automatic scroll event at load time.
+  frame.width = frame.height = '1';
+  frame.style.cssText = 'position:fixed;top:0;left:0;border:0;visibility:hidden;pointer-events:none';
+  frame.tabIndex = -1;
+  frame.ariaHidden = 'true';
   frame.title = 'Demo statistics';
   frame.referrerPolicy = 'no-referrer';
   frame.src = portfolio + '/demo-metrics.html';

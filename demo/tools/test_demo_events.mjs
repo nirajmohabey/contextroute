@@ -8,7 +8,7 @@ const portfolio = 'https://portfolio-niraj-mohabeys-projects.vercel.app';
 const origin = 'https://contextroute.vercel.app';
 
 test('the approved frame receives one open before any actions and no free text', () => {
-  const frame = new EventTarget();
+  const frame = Object.assign(new EventTarget(), {style:{}});
   const messages = [];
   frame.contentWindow = {postMessage: (message, target) => {
     assert.equal(target, portfolio);
@@ -25,6 +25,8 @@ test('the approved frame receives one open before any actions and no free text',
     }
   });
   assert.equal(frame.src, portfolio + '/demo-metrics.html');
+  assert.equal(frame.height, '1');
+  assert.match(frame.style.cssText, /visibility:hidden/);
   assert.equal(frame.referrerPolicy, 'no-referrer');
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url)));
   const policy = config.headers[0].headers.find(h=>h.key==='Content-Security-Policy');
@@ -48,7 +50,7 @@ test('the approved frame receives one open before any actions and no free text',
 
 test('report navigation uses a fixed path and accepts only report controls', () => {
   const messages = [];
-  const frame = new EventTarget();
+  const frame = Object.assign(new EventTarget(), {style:{}});
   frame.contentWindow = {postMessage:message=>messages.push(message)};
   const record = startPortfolioDemoMetrics({
     location:{origin, pathname:'/retrieval', search:'?case=private'}, navigator:{},
