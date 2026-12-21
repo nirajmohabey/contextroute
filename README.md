@@ -1,5 +1,7 @@
 # ContextRoute
 
+> **Production deployment paused.** Vercel still builds previews. Before re-enabling deployment, configure both shared Redis settings and verify search and MCP discovery with the deployed quota service. Once the checks pass, remove the `git.deploymentEnabled` rule for `main` in `demo/vercel.json` in a reviewed release PR. The merge will resume automatic production builds. Manual deployments require the same checks.
+
 > **Evaluation-driven multi-source RAG system** for technical support.
 
 [Open the live retrieval playground](https://contextroute.vercel.app/) · [Search report and Databricks replay](https://contextroute.vercel.app/retrieval) · [Browse the corpus](https://contextroute.vercel.app/#corpus) · [Explore the evaluation](https://contextroute.vercel.app/#evaluation)
@@ -24,7 +26,7 @@ Weighted fusion remains the default because it ranked the expected evidence earl
 
 Run `docker compose up --build --wait` from the repository root, then open [the local playground](http://127.0.0.1:8000). From another terminal, run `python demo/tools/check_release.py http://127.0.0.1:8000` to exercise all three rankings, citation lookup and the managed replay. Stop it with `docker compose down`. The image bundles its models and corpus. Running it needs no platform account, API key, card or trial.
 
-- **Website and delivery.** Vercel builds the existing ContextRoute project from `demo/`. Pull requests run the native tests, retrieval benchmark and Docker HTTP/MCP checks in GitHub Actions. Vercel builds a preview from the feature branch and deploys merges to `main` to the production domain. [Release checks](https://github.com/nirajmohabey/contextroute/actions/workflows/retrieval.yml)
+- **Website and delivery.** Vercel builds previews from `demo/`. Pull requests run the native tests, retrieval benchmark and Docker HTTP/MCP checks in GitHub Actions. [Release checks](https://github.com/nirajmohabey/contextroute/actions/workflows/retrieval.yml)
 - **Hosted API.** Send `{"query":"Rate limits on the API","strategy":"rrf"}` to `POST /api/query`. The optional strategy defaults to `weighted`. A nullable `answer` contains the exact excerpt and citation ID.
 - **Citation lookup.** Request `GET /api/query?chunk_id=ID&corpus_version=VERSION` using values returned by a search. A missing passage or stale version returns 404.
 - **Databricks.** AI Search and exact cosine search in SQL each answered all 42 searches over the same 257 vectors in Free Edition. Both returned the same five passage IDs in the same order on every question. The verifier checked all 210 AI Search passages against the app and independently reproduced SQL scores. The report replays both rankings and opens their source passages. [AI Search results](demo/public/databricks-retrieval.json) · [SQL results](demo/public/databricks-sql-retrieval.json) · [Free Edition reproduction steps](databricks/README.md)
