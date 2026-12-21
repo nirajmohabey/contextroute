@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from backend.search import get_passage, search, validate_query, validate_strategy
+from backend.admission import WorkLimit
 
 
 def respond(data, status=200, headers=None):
@@ -47,3 +48,4 @@ async def query(request: Request):
 
 
 app = Starlette(routes=[Route("/{path:path}", query, methods=["GET", "POST"])])
+app.add_middleware(WorkLimit)

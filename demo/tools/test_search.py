@@ -3,6 +3,7 @@ import hashlib
 import json
 import sys
 import unittest
+from unittest.mock import AsyncMock, patch
 from starlette.testclient import TestClient
 from pathlib import Path
 
@@ -14,6 +15,34 @@ from backend.search import ASSETS, get_passage, load_index, search, validate_que
 
 
 class SearchTests(unittest.TestCase):
+    def test_shared_admission_and_release(self):
+        from api.mcp import app as mcp
+        from backend.admission import Quota
+        shared = Quota()
+        with patch('backend.admission.quota', shared), patch('backend.admission.shared_allow', new_callable=AsyncMock) as allow:
+            allow.return_value = False
+            for api, path in [(app, "/api/query"), (mcp, "/api/mcp")]:
+                response = TestClient(api).post(path, json={})
+                self.assertEqual(response.status_code, 429)
+                self.assertEqual(response.headers["Retry-After"], "60")
+            allow.side_effect = ValueError("offline")
+            self.assertEqual(TestClient(app).post("/api/query", json={}).status_code, 503)
+            self.assertTrue(shared.slots.acquire(False))
+            self.assertTrue(shared.slots.acquire(False))
+            self.assertEqual(TestClient(app).post("/api/query", json={}).status_code, 429)
+            self.assertEqual(allow.await_count, 3)
+
+    def test_local_budget_resets_and_is_bounded(self):
+        from backend.admission import Quota
+        quota = Quota()
+        with patch('backend.admission.time.monotonic', return_value=60) as clock:
+            for client in range(4):
+                self.assertTrue(all(quota.allow(client) for _ in range(30)))
+                self.assertFalse(quota.allow(client))
+            self.assertFalse(quota.allow(5))
+            clock.return_value = 120
+            self.assertTrue(quota.allow(5))
+
     def test_model_and_index(self):
         expected = {
             "encoder.onnx": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",

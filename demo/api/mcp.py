@@ -9,6 +9,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from backend.search import get_passage as lookup_passage
+from backend.admission import WorkLimit
 from backend.search import search, validate_query
 
 
@@ -51,3 +52,4 @@ app = server.streamable_http_app(
         allowed_origins=[*["https://" + host for host in sorted(public_hosts)], "http://127.0.0.1:*", "http://localhost:*"],
     ),
 )
+app.add_middleware(WorkLimit)
