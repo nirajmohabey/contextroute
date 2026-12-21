@@ -174,3 +174,14 @@ python -m evaluation.evaluate --rerank-sweep
 - **`GET /health`** — `{"status": "ok"}` when the RAG finished startup; `"not_ready"` otherwise.
 
 **Observability:** append-only `logs/pipeline_trace.jsonl`. Stdout: loguru for startup, warnings, and errors.
+## Search capacity
+
+The HTTP and MCP endpoints share a limit of 30 POST requests per client and
+120 total per minute, with two concurrent requests per process. The count includes
+MCP setup and tool requests. Clients should honor the Retry-After header.
+
+For Vercel or multiple workers, configure the same `UPSTASH_REDIS_REST_URL` and
+`UPSTASH_REDIS_REST_TOKEN` on every instance. Vercel returns 503 for POSTs if
+the shared counter is unavailable. The local single-process demo needs no service.
+Counters expire after 60 seconds. The shared store receives a digest of the client
+address and counts. Queries and passages stay out of the counter keys.
