@@ -75,3 +75,4 @@ jobs:
           python -m unittest discover -s tests -p test_fusion.py
           python -m unittest discover -s tests -p test_response_mode.py
           python -m unittest discover -s tests -p test_initialization.py
+          python -m unittest discover -s tests -p test_query_failures.py

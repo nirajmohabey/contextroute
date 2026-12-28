@@ -172,7 +172,7 @@ python -m evaluation.evaluate --rerank-sweep
 
 **API:** `uvicorn api:app --host 127.0.0.1 --port 8000` (OpenAPI title: **ContextRoute API**).
 
-- **`POST /query`** — JSON `{"query": "<string>"}` (1–8000 chars). Returns `response`, `query_intent`, `sources_used`, `processing_time`, `model_used`, `total_documents`, `retrieved_documents` (score fields + `content_preview`), `contradictions_count`, and `error` (may be null). On hard failure with no user-facing `response`, responds **500** with `detail`.
+- **`POST /query`** — JSON `{"query": "<string>"}` (1–8000 chars). Returns `response`, `query_intent`, `sources_used`, `processing_time`, `model_used`, `total_documents`, `retrieved_documents` (score fields + `content_preview`), `contradictions_count`, and `error` (may be null). A successful search with no matches returns HTTP 200 and an empty source list. Search failures return HTTP 503 (`retrieval_unavailable`), timeouts return 504 (`timeout`), and unexpected failures return 500 (`query_failed`). Error bodies include `error` and `response`. The HTTP deadline limits how long the caller waits. A running worker thread can still finish in the background. The CLI exits with status 1 if any query fails.
 - **`GET /health`** — `{"status": "ok"}` when the RAG finished startup; `"not_ready"` otherwise.
 
 **Observability:** append-only `logs/pipeline_trace.jsonl`. Stdout: loguru for startup, warnings, and errors.

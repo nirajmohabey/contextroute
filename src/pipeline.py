@@ -15,7 +15,7 @@ from config import (
 from src.chunkers import BlogChunker, DocumentationChunker, ForumChunker
 from src.chunkers.base_chunker import Chunk
 from src.models import LLMClient
-from src.retrieval import RetrievalSystem
+from src.retrieval import RetrievalError, RetrievalSystem
 from src.utils import DataLoader, contextroute_logger
 
 
@@ -141,7 +141,7 @@ class ContextRouteRAG:
                 "response": "System not initialized. Please run initialize() first.",
                 "sources_used": [],
                 "processing_time": 0.0,
-                "error": "System not initialized",
+                "error": "retrieval_unavailable",
                 "total_documents": self.total_documents,
             }
 
@@ -190,6 +190,8 @@ class ContextRouteRAG:
                 total_documents=self.total_documents,
                 user_id=user_id,
             )
+            if response_data.get("error"):
+                raise RuntimeError("Response generation failed")
             processing_time = time.time() - start_time
 
             contextroute_logger.log_pipeline_trace(
@@ -221,7 +223,13 @@ class ContextRouteRAG:
             }
         except Exception as e:
             processing_time = time.time() - start_time
-            contextroute_logger.logger.error(f"Error processing query: {e}")
+            contextroute_logger.logger.error("Query failed ({})", type(e).__name__)
+            if isinstance(e, TimeoutError) or isinstance(e.__cause__, TimeoutError):
+                code = "timeout"
+            elif isinstance(e, RetrievalError):
+                code = "retrieval_unavailable"
+            else:
+                code = "query_failed"
             return {
                 "response": (
                     "I encountered an error processing your question. Please try again or contact support."
@@ -230,7 +238,7 @@ class ContextRouteRAG:
                 "retrieved_documents": [],
                 "contradictions": [],
                 "processing_time": processing_time,
-                "error": str(e),
+                "error": code,
                 "total_documents": self.total_documents,
             }
 

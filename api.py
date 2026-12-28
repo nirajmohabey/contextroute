@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
-import time
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -91,10 +91,19 @@ def _client_ip(request: Request) -> str:
     return "unknown"
 
 
+def _failure(code: str) -> JSONResponse:
+    status, message = {
+        "timeout": (504, "The query timed out. Please try again."),
+        "retrieval_unavailable": (503, "Search is temporarily unavailable. Please try again later."),
+        "query_failed": (500, "The query could not be processed."),
+    }[code]
+    return JSONResponse(status_code=status, content={"error": code, "response": message})
+
+
 @app.post("/query")
 async def post_query(body: QueryRequest, request: Request) -> Any:
     if _rag is None:
-        raise HTTPException(status_code=503, detail="RAG not initialized")
+        return _failure("retrieval_unavailable")
 
     ip = _client_ip(request)
     if not _rate_limiter.allow(ip):
@@ -104,7 +113,6 @@ async def post_query(body: QueryRequest, request: Request) -> Any:
     if sid:
         _session_store.touch(sid)
 
-    t0 = time.monotonic()
     try:
         if API_QUERY_TIMEOUT_SECONDS and API_QUERY_TIMEOUT_SECONDS > 0:
             result = await asyncio.wait_for(
@@ -126,38 +134,14 @@ async def post_query(body: QueryRequest, request: Request) -> Any:
                 strategy=body.strategy,
             )
     except asyncio.TimeoutError:
-        elapsed = time.monotonic() - t0
-        result = {
-            "response": (
-                "The request took too long to complete. Please try again with a shorter or simpler question."
-            ),
-            "sources_used": [],
-            "retrieved_documents": [],
-            "contradictions": [],
-            "processing_time": elapsed,
-            "error": "timeout",
-            "total_documents": _rag.total_documents,
-            "query_intent": None,
-            "model_used": "unknown",
-        }
-    except Exception as e:
-        elapsed = time.monotonic() - t0
-        result = {
-            "response": (
-                "I encountered an error processing your request. Please try again later."
-            ),
-            "sources_used": [],
-            "retrieved_documents": [],
-            "contradictions": [],
-            "processing_time": elapsed,
-            "error": str(e),
-            "total_documents": _rag.total_documents,
-            "query_intent": None,
-            "model_used": "unknown",
-        }
+        return _failure("timeout")
+    except Exception as exc:
+        logging.error("Query worker failed (%s)", type(exc).__name__)
+        return _failure("query_failed")
 
-    if result.get("error") and not result.get("response"):
-        raise HTTPException(status_code=500, detail=result.get("error", "unknown"))
+    if result.get("error"):
+        code = result["error"]
+        return _failure(code if code in ("timeout", "retrieval_unavailable") else "query_failed")
     try:
         return {
             "response": result.get("response", ""),
@@ -171,8 +155,9 @@ async def post_query(body: QueryRequest, request: Request) -> Any:
             "contradictions_count": len(result.get("contradictions") or []),
             "error": result.get("error"),
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    except Exception as exc:
+        logging.error("Query formatting failed (%s)", type(exc).__name__)
+        return _failure("query_failed")
 
 
 @app.get("/health")

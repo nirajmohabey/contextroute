@@ -17,6 +17,10 @@ from .reranker import Reranker
 from .vector_store import VectorStore
 
 
+class RetrievalError(RuntimeError):
+    """A search failed before it could return a reliable result set."""
+
+
 class RetrievalSystem:
     """Coordinates embedding, vector store, and reranking."""
 
@@ -85,7 +89,7 @@ class RetrievalSystem:
                     query_text=query, default_boost=0.02, strategy=strategy,
                 )
 
-            if not use_reranking:
+            if not initial_results or not use_reranking:
                 elapsed = time.time() - start
                 self._track(elapsed)
                 return initial_results[:top_k]
@@ -105,8 +109,7 @@ class RetrievalSystem:
             return reranked
 
         except Exception as e:
-            contextroute_logger.logger.error(f"Error in search: {e}")
-            return []
+            raise RetrievalError("Search unavailable") from e
 
     def _track(self, elapsed: float) -> None:
         self.total_queries += 1
@@ -121,8 +124,7 @@ class RetrievalSystem:
             contextroute_logger.logger.info(f"Found {len(results)} documents from {source_type}")
             return results
         except Exception as e:
-            contextroute_logger.logger.error(f"Error searching by source {source_type}: {e}")
-            return []
+            raise RetrievalError("Search unavailable") from e
 
     def get_contradictions(
         self, query: str, documents: List[Dict[str, Any]]

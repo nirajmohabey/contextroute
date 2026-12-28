@@ -49,6 +49,7 @@ def main() -> None:
 
     print("Running ContextRoute queries...")
     print("=" * 60)
+    failed = False
     for i, q in enumerate(queries, 1):
         print(f"\n[{i}] {q}")
         print("-" * 50)
@@ -57,12 +58,17 @@ def main() -> None:
         elapsed = time.time() - t0
         intent = out.get("query_intent", "?")
         print(f"Intent: {intent} | fusion: {args.strategy} | pipeline_time: {elapsed:.2f}s")
+        if out.get("error"):
+            failed = True
+            print(f"Query failed ({out['error']})", file=sys.stderr)
         ans = out.get("response", "")
         preview = (ans[:320] + "...") if len(ans) > 320 else ans
         print(preview)
         print(f"Sources: {out.get('sources_used', [])}")
 
     print("\n" + "=" * 60)
+    if failed:
+        sys.exit(1)
     print("Done. Per-query trace: logs/pipeline_trace.jsonl")
     print("=" * 60)
 
