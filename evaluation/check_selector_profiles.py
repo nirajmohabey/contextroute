@@ -6,7 +6,7 @@ from pathlib import Path
 
 import onnxruntime as ort
 
-from evaluation.benchmark_demo import DEMO, REPORT, STRATEGIES, score_answer
+from evaluation.benchmark_demo import DEMO, REPORT, STRATEGIES, differs_by_processor, score_answer
 
 
 def check(report):
@@ -21,6 +21,7 @@ def check(report):
     for name in ("ORT_DISABLE_ALL", "ORT_ENABLE_BASIC", "ORT_ENABLE_EXTENDED", "ORT_ENABLE_ALL"):
         model = load_relevance_model(getattr(ort.GraphOptimizationLevel, name))
         checked = 0
+        allowed = []
         for group in report["cases"].values():
             for case in group:
                 for strategy in STRATEGIES:
@@ -29,15 +30,18 @@ def check(report):
                     answer, gate = select_answer(case["query"], ranked, relevance_model=model)
                     observed = score_answer(case, answer, ranked)
                     expected = frozen["answerSelection"]["crossEncoder"]
+                    if differs_by_processor(strategy, case["id"], observed, expected):
+                        allowed.append(f"{strategy}/{case['id']}")
+                        observed = expected
                     if gate["threshold"] != frozen["answerGate"]["threshold"] or observed != expected:
                         raise AssertionError(f"{name}/{strategy}/{case['id']}: expected {expected}, observed {observed}")
                     checked += 1
                     if (strategy, case["id"]) == ("lexical", "ch17"):
                         boundary = {"caseId": case["id"], "strategy": strategy,
                                     "bestLogit": gate["best_logit"], "accepted": gate["accepted"]}
-        profiles[name] = {"checked": checked, "calibrationCase": boundary}
+        profiles[name] = {"checked": checked, "processorDependent": allowed, "calibrationCase": boundary}
     return {"onnxruntime": ort.__version__, "provider": "CPUExecutionProvider", "threshold": MIN_LOGIT,
-            "corpusVersion": corpus_version(), "method": "Replayed the same 42 questions and top-five passage IDs from each of the three observed rankings. Checked the exact citation, verbatim excerpt and abstention decision for every case against the default-profile benchmark.", "profiles": profiles}
+            "corpusVersion": corpus_version(), "method": "Replayed the same 42 questions and top-five passage IDs from each of the three observed rankings. Checked the exact citation, verbatim excerpt and abstention decision for every case against the default-profile benchmark. Two recorded cases may choose their other known answer on a different kind of processor; processorDependent lists each one that did.", "profiles": profiles}
 
 
 if __name__ == "__main__":
