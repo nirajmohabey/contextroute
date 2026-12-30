@@ -15,6 +15,18 @@ from backend.search import ASSETS, get_passage, load_index, search, validate_que
 
 
 class SearchTests(unittest.TestCase):
+    def test_topics_match_whole_words(self):
+        from backend.intent import classify_query_intent
+        for query, topic in {
+            "export graphics": "GENERAL", "run it async": "GENERAL", "feature flag": "GENERAL",
+            "phone number prefix": "GENERAL", "unit conversion": "GENERAL",
+            "Is PHI encrypted at rest?": "COMPLIANCE", "privacy policies": "COMPLIANCE",
+            "I get errors": "TROUBLESHOOTING", "how was this fixed": "TROUBLESHOOTING", "it is laggy": "TROUBLESHOOTING",
+            "syncing notes": "TROUBLESHOOTING", "what\u2019s new": "FEATURE", "updated in v3.2": "FEATURE",
+        }.items():
+            with self.subTest(query=query):
+                self.assertEqual(classify_query_intent(query), topic)
+
     def test_shared_admission_and_release(self):
         from api.mcp import app as mcp
         from backend.admission import Quota

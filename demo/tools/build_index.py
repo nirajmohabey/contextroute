@@ -54,7 +54,7 @@ def main() -> None:
             "pool_multiplier": RETRIEVAL_CONFIG["initial_pool_multiplier"],
         }, target, ensure_ascii=False, separators=(",", ":"))
     (DEMO / "backend" / "intent.py").write_text(
-        "# Generated from config.py by demo/tools/build_index.py.\n"
+        "# Generated from config.py by demo/tools/build_index.py.\nimport re\n\n\n"
         + inspect.getsource(classify_query_intent), encoding="utf-8",
     )
     for module in ["bm25.py", "fusion.py"]:
