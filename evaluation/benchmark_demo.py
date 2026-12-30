@@ -3,6 +3,7 @@
 Run from the repository root with python -m evaluation.benchmark_demo.
 """
 import argparse
+import copy
 import hashlib
 import json
 import math
@@ -17,6 +18,13 @@ CHALLENGE = ROOT / "evaluation" / "passage_challenge.v1.json"
 REPORT = DEMO / "public" / "retrieval-benchmark.json"
 K = 5
 STRATEGIES = ("weighted", "rrf", "lexical")
+# The quantized relevance model rounds differently on processors with and without VNNI
+# instructions. Across all 126 cases and four graph profiles, only these two choices change.
+# Each set holds the citation chosen on each kind of processor. None means no quote was shown.
+PROCESSOR_DEPENDENT = {
+    ("lexical", "ch17"): {None, "forums_voice_recognition_accuracy.json_4"},
+    ("rrf", "gold-09"): {"blogs_ehr_integration_guide.md_3", "forums_epic_integration_issues.json_1"},
+}
 
 
 def normalized(text):
@@ -105,6 +113,12 @@ def score_answer(case, answer, ranked):
         "answered": True, "evidenceMatched": matched, "file": answer["file"],
         "rank": rank, "text": answer["text"], "citationId": answer["citation_id"],
     }
+
+
+def differs_by_processor(strategy, case_id, observed, expected):
+    """True when two different answers are both recorded for this case, one per kind of processor."""
+    known = PROCESSOR_DEPENDENT.get((strategy, case_id), set())
+    return observed != expected and {observed["citationId"], expected["citationId"]} <= known
 
 
 def ranking_metrics(outcomes, rank_key):
@@ -216,6 +230,36 @@ def build_report():
     }
 
 
+def differences(report, baseline):
+    """List every change from the frozen report, and the processor-dependent answers it allowed."""
+    mismatches = []
+    allowed = []
+    for key in ("datasets", "k", "corpusVersion", "passageCount", "assetSha256"):
+        if report[key] != baseline[key]:
+            mismatches.append(f"{key}: expected {baseline[key]}, observed {report[key]}")
+    cases = copy.deepcopy(report["cases"])
+    for group, rows in cases.items():
+        frozen = {case["id"]: case["results"] for case in baseline["cases"][group]}
+        for case in rows:
+            for strategy in STRATEGIES:
+                if case["id"] not in frozen:
+                    continue
+                observed = case["results"][strategy]["answerSelection"]
+                expected = frozen[case["id"]][strategy]["answerSelection"]
+                if differs_by_processor(strategy, case["id"], observed["crossEncoder"], expected["crossEncoder"]):
+                    observed["crossEncoder"] = expected["crossEncoder"]
+                    allowed.append(f"{strategy}/{case['id']}")
+    for strategy in STRATEGIES:
+        summary = summarize(cases, strategy)
+        for group in ("original", "challenge"):
+            expected = baseline["strategies"][strategy][group]
+            observed = summary[group]
+            for metric in sorted(expected.keys() | observed.keys()):
+                if expected.get(metric) != observed.get(metric):
+                    mismatches.append(f"{strategy}/{group}/{metric}: expected {expected.get(metric)}, observed {observed.get(metric)}")
+    return mismatches, allowed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=REPORT)
@@ -227,17 +271,9 @@ def main():
         raise SystemExit("Write the observed report to a different path than its frozen baseline.")
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if baseline is not None:
-        mismatches = []
-        for key in ("datasets", "k", "corpusVersion", "passageCount", "assetSha256"):
-            if report[key] != baseline[key]:
-                mismatches.append(f"{key}: expected {baseline[key]}, observed {report[key]}")
-        for strategy in STRATEGIES:
-            for group in ("original", "challenge"):
-                expected = baseline["strategies"][strategy][group]
-                observed = report["strategies"][strategy][group]
-                for metric in sorted(expected.keys() | observed.keys()):
-                    if expected.get(metric) != observed.get(metric):
-                        mismatches.append(f"{strategy}/{group}/{metric}: expected {expected.get(metric)}, observed {observed.get(metric)}")
+        mismatches, allowed = differences(report, baseline)
+        if allowed:
+            print("Allowed processor-dependent answers: " + ", ".join(allowed), file=sys.stderr)
         if mismatches:
             raise SystemExit("Frozen benchmark differences:\n" + "\n".join(mismatches))
     print(json.dumps(report["strategies"], indent=2))

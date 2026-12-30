@@ -1,6 +1,8 @@
+import copy
+import json
 import unittest
 
-from evaluation.benchmark_demo import ranking_metrics, score_answer, score_case
+from evaluation.benchmark_demo import REPORT, differences, ranking_metrics, score_answer, score_case
 
 
 class BenchmarkScoringTest(unittest.TestCase):
@@ -43,6 +45,43 @@ class BenchmarkScoringTest(unittest.TestCase):
         unanswered = score_answer({"id": "unsupported", "evidence": []}, None, rows)
         self.assertFalse(unanswered["answered"])
         self.assertIsNone(unanswered["evidenceMatched"])
+
+
+class FrozenComparisonTest(unittest.TestCase):
+    def setUp(self):
+        self.baseline = json.loads(REPORT.read_text(encoding="utf-8"))
+
+    def compare(self, case_id, strategy, citation):
+        """Compare after one case's displayed answer changes to a passage it retrieved, or to none."""
+        report = copy.deepcopy(self.baseline)
+        case = next(row for rows in report["cases"].values() for row in rows if row["id"] == case_id)
+        answers = case["results"][strategy]["answerSelection"]
+        if citation is None:
+            answers["crossEncoder"] = score_answer(case, None, [])
+        else:
+            self.assertIn(citation, case["results"][strategy]["passageIds"])
+            answers["crossEncoder"] = {**answers["ungated"], "citationId": citation}
+        return differences(report, self.baseline)
+
+    def test_the_frozen_report_matches_itself(self):
+        self.assertEqual(differences(self.baseline, self.baseline), ([], []))
+
+    def test_the_recorded_answer_from_the_other_processor_is_allowed_and_named(self):
+        mismatches, allowed = self.compare("ch17", "lexical", "forums_voice_recognition_accuracy.json_4")
+        self.assertEqual((mismatches, allowed), ([], ["lexical/ch17"]))
+
+    def test_any_other_answer_to_that_question_still_fails(self):
+        mismatches, allowed = self.compare("ch17", "lexical", "blogs_security_best_practices.md_37")
+        self.assertEqual(allowed, [])
+        self.assertIn("lexical/challenge/answerSelection", mismatches[0])
+
+    def test_the_same_question_in_another_ranking_still_fails(self):
+        self.assertTrue(self.compare("ch17", "weighted", None)[0])
+
+    def test_another_question_losing_its_answer_still_fails(self):
+        mismatches, allowed = self.compare("ch01", "lexical", None)
+        self.assertEqual(allowed, [])
+        self.assertTrue(mismatches)
 
 
 if __name__ == "__main__":
