@@ -120,7 +120,7 @@ data/{documentation,forums,blogs}
 
 **How to read the numbers:** Metrics are **for relative comparison** of retrieval configurations on this fixed synthetic set (e.g. rerank vs no rerank, α). They are **not** estimates of production accuracy, user satisfaction, or generalization. Re-run after changing models or data; HF/torch versions can shift scores slightly.
 
-The November 29, 2026 CPU run used PyTorch 2.1.2, sentence-transformers 3.4.1, and FAISS 1.13.2. All 16 queries matched their expected intent. An expected source appeared in the top five for every query at all four settings.
+The November 29, 2026 CPU run used PyTorch 2.1.2, sentence-transformers 3.4.1, and FAISS 1.13.2. All 16 queries matched their expected intent. An expected source appeared in the top five for every query at all four settings. A December 30, 2026 CPU run with PyTorch 2.16.0, sentence-transformers 6.3.0, and FAISS 1.16.1 gave the same MRR and Hit@5 in every row above.
 
 ## Failure analysis
 
