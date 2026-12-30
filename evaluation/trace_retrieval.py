@@ -11,7 +11,7 @@ DEMO = ROOT / "demo"
 
 def record(store: Path, benchmark: Path) -> dict:
     os.environ["MLFLOW_ENABLE_ASYNC_TRACE_LOGGING"] = "false"
-    os.environ["MLFLOW_ENABLE_TELEMETRY"] = "false"
+    os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"
     import mlflow
     from mlflow.tracing.constant import TraceMetadataKey
 
